@@ -3,7 +3,7 @@ export default function Experience() {
     {
       company: "Makunai Global",
       role: "AI Engineer & Lead Developer",
-      period: "Jan 2025 — Present",
+      period: "Dec 2025 — Jun 2026",
       description:
         "Architecting production-grade voice agent systems — end-to-end pipeline from speech recognition to response generation. Building scalable backend powering real-time voice AI using FastAPI, WebSockets, and cloud-native services.",
     },
