@@ -1,6 +1,7 @@
 import Head from "next/head";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/sections/index/Hero";
+import Brother from "@/components/sections/index/Brother";
 import About from "@/components/sections/index/About";
 import Voice from "@/components/sections/index/Voice";
 import Research from "@/components/sections/index/Research";
@@ -27,6 +28,7 @@ export default function IndexPage() {
         <Voice />
         <Research />
         <Projects />
+        <Brother />
         <About />
         <Skills />
         <Experience />
