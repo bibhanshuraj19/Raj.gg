@@ -1,8 +1,11 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
-import VoiceOrb, { OrbState } from "@/components/demos/VoiceOrb";
+import dynamic from "next/dynamic";
+import type { OrbState } from "@/components/demos/VoiceOrb";
 import { Answer, findAnswer, SUGGESTIONS } from "@/data/answers";
 import { createRecognizer, Recognizer, speak, stopSpeaking } from "@/lib/speech";
+
+const VoiceOrb3D = dynamic(() => import("@/components/scenes/VoiceOrb3D"), { ssr: false });
 
 const MIC_ERRORS: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it in your browser, or type your question.",
@@ -120,8 +123,8 @@ export default function Assistant() {
 
   return (
     <div className="w-full max-w-[440px] mx-auto md:mr-0">
-      <div className="h-[165px] sm:h-[320px]">
-        <VoiceOrb state={state} />
+      <div className="orb-stage">
+        <VoiceOrb3D state={state} />
       </div>
 
       <div className="min-h-[136px] sm:min-h-[164px] mt-1 sm:mt-3 text-[15px] leading-relaxed">

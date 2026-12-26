@@ -33,11 +33,6 @@ export const ANSWERS: Answer[] = [
     link: { label: "Read about the grading bot", href: "/projects/ai-evaluation-bot" },
   },
   {
-    keywords: ["video", "videos", "youtube", "timeline", "topic", "topics"],
-    text: "The video research timeline lines up YouTube videos on a topic by date, subject and how well they match.",
-    link: { label: "Try the timeline", href: "#research" },
-  },
-  {
     keywords: ["learning", "paper", "papers", "research", "guardrail", "guardrails", "nemo", "ragas"],
     text: "The learning agent answers from research papers. NVIDIA NeMo Guardrails keep it on topic, and RAGAS metrics check the quality of its answers.",
     link: { label: "Read about the learning agent", href: "/projects/learning-agent" },
