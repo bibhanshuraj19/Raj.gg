@@ -26,7 +26,7 @@ export default function Projects() {
   return (
     <>
       <section id="projects" className="wrap space">
-        <h2 className="section-title" data-reveal>Projects</h2>
+        <h2 className="section-title">Projects</h2>
         <p className="section-lead">Each scene shows how a project works, and you can play with it.</p>
         <div className="mt-14 lg:mt-6 space-y-28 lg:space-y-16">
           {of("project").map((p, i) => (
@@ -36,7 +36,7 @@ export default function Projects() {
       </section>
 
       <section id="next" className="wrap space">
-        <h2 className="section-title" data-reveal>Building now</h2>
+        <h2 className="section-title">Building now</h2>
         <div className="mt-14 lg:mt-6">
           {of("next").map((p) => (
             <Item key={p.id} p={p} flip={false} />

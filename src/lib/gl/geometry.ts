@@ -40,30 +40,6 @@ export function merge(list: BufferGeometry[]): BufferGeometry {
   return out;
 }
 
-/** Joins corners that lie in the same place, so the surface shades smoothly. */
-export function weld(g: BufferGeometry): BufferGeometry {
-  const at = g.getAttribute("position");
-  const seen = new Map<number, number>();
-  const step = (x: number) => Math.round((x + 4) * 4e3);
-  const points: number[] = [];
-  const index: number[] = [];
-  for (let i = 0; i < at.count; i++) {
-    const p = [at.getX(i), at.getY(i), at.getZ(i)];
-    const key = (step(p[0]) * 65536 + step(p[1])) * 65536 + step(p[2]);
-    let k = seen.get(key);
-    if (k === undefined) {
-      k = points.length / 3;
-      seen.set(key, k);
-      points.push(...p);
-    }
-    index.push(k);
-  }
-  const out = new BufferGeometry();
-  fill(out, "position", points, 3);
-  out.setIndex(index);
-  return out;
-}
-
 /** A flat rectangular frame lying on the ground. */
 export function frame(w: number, d: number, line: number): BufferGeometry {
   const a = w / 2;

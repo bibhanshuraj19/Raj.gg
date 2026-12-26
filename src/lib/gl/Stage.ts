@@ -4,7 +4,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  CustomBlending,
   DoubleSide,
   Fog,
   InstancedMesh,
@@ -12,9 +11,7 @@ import {
   Material,
   Matrix3,
   Matrix4,
-  MaxEquation,
   Mesh,
-  MinEquation,
   Object3D,
   PerspectiveCamera,
   PointLight,
@@ -75,8 +72,6 @@ export interface RenderOptions {
   /** Draw only into this box of the canvas, in CSS pixels. */
   inset?: { x: number; y: number; w: number; h: number };
   background?: Color;
-  /** Keep what the target already holds. */
-  keep?: boolean;
 }
 
 const SHADOW = 1024;
@@ -227,11 +222,9 @@ export class Stage {
       gl.scissor(...box);
     } else gl.viewport(0, 0, W, H);
     gl.depthMask(true);
-    if (!opts.keep) {
-      const c = (opts.background ?? (scene.background as Color)).getHex();
-      gl.clearColor(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    }
+    const back = (opts.background ?? (scene.background as Color)).getHex();
+    gl.clearColor(((back >> 16) & 255) / 255, ((back >> 8) & 255) / 255, (back & 255) / 255, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.frontFace(mirrored ? gl.CW : gl.CCW);
 
     let last: Program | null = null;
@@ -500,15 +493,8 @@ export class Stage {
     on(gl.DEPTH_TEST, m.depthTest);
     gl.depthMask(m.depthWrite);
     on(gl.BLEND, m.transparent);
-    if (m.blending === CustomBlending) {
-      const eq = { [MinEquation]: gl.MIN, [MaxEquation]: gl.MAX } as Record<number, number>;
-      gl.blendEquationSeparate(eq[m.blendEquation] ?? gl.FUNC_ADD, eq[m.blendEquationAlpha!] ?? gl.FUNC_ADD);
-      gl.blendFunc(gl.ONE, gl.ONE);
-    } else {
-      gl.blendEquation(gl.FUNC_ADD);
-      const add = m.blending === AdditiveBlending;
-      gl.blendFuncSeparate(gl.SRC_ALPHA, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA, gl.ONE, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
-    }
+    const add = m.blending === AdditiveBlending;
+    gl.blendFuncSeparate(gl.SRC_ALPHA, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA, gl.ONE, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
   }
 
   private buffer(a: BufferAttribute, kind: number) {

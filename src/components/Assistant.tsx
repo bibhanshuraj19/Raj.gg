@@ -1,16 +1,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
-import { Garden } from "@/components/scenes";
-import type { VoiceState } from "@/components/scenes/Garden";
 import { Answer, findAnswer, SUGGESTIONS } from "@/data/answers";
 import { createRecognizer, Recognizer, speak, stopSpeaking } from "@/lib/speech";
-
-/* One name for each stone, largest first. */
-const FIELDS = [
-  { name: "Voice agents", text: "They listen, think and answer", href: "#voice" },
-  { name: "Retrieval", text: "Answers with sources", href: "#projects" },
-  { name: "Computer vision", text: "Faults found on camera", href: "#vision" },
-];
 
 const MIC_ERRORS: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it in your browser, or type your question.",
@@ -19,17 +10,14 @@ const MIC_ERRORS: Record<string, string> = {
 
 /** Ask about Raj by voice or text. Answers come from src/data/answers.ts. */
 export default function Assistant() {
-  const [state, setState] = useState<VoiceState>("idle");
+  const [state, setState] = useState<"idle" | "listening" | "speaking">("idle");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [shown, setShown] = useState("");
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState("");
   const [sound, setSound] = useState(false);
   const [canListen, setCanListen] = useState(false);
   const run = useRef(0);
-  const words = useRef(0);
-  const names = useRef<HTMLElement>(null);
   const mic = useRef<Recognizer | null>(null);
 
   const stop = useCallback(() => {
@@ -55,29 +43,15 @@ export default function Assistant() {
     if (!q) return;
     stop();
     const id = run.current;
-    const alive = () => run.current === id;
     const found = findAnswer(q);
     setNotice("");
     setDraft("");
     setQuestion(q);
     setAnswer(found);
-    setShown("");
-    setState("thinking");
-    await new Promise((r) => setTimeout(r, 650));
-    if (!alive()) return;
-
+    if (!aloud) return;
     setState("speaking");
-    const voice = aloud ? speak(found.text) : Promise.resolve();
-    const said = found.text.split(" ");
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    for (let i = still ? said.length : 1; i <= said.length; i++) {
-      if (!alive()) return;
-      setShown(said.slice(0, i).join(" "));
-      words.current++;
-      await new Promise((r) => setTimeout(r, aloud ? 230 : 75));
-    }
-    await voice;
-    if (alive()) setState("idle");
+    await speak(found.text);
+    if (run.current === id) setState("idle");
   };
 
   const listen = () => {
@@ -109,7 +83,6 @@ export default function Assistant() {
     };
     setQuestion("");
     setAnswer(null);
-    setShown("");
     setNotice("");
     setState("listening");
     try {
@@ -127,30 +100,14 @@ export default function Assistant() {
   };
 
   const busy = state !== "idle";
-  const finished = !busy && answer !== null;
 
   return (
-    <>
-      <div role="img" aria-label="A garden of raked sand around three stones. The rings ripple when the assistant speaks" className="hero-garden">
-        <Garden state={state} words={words} names={names} />
-      </div>
-      <nav ref={names} aria-label="What I work on" className="hero-map">
-        {FIELDS.map((f) => (
-          <a key={f.name} href={f.href}>
-            <b>{f.name}</b>
-            <span>{f.text}</span>
-          </a>
-        ))}
-      </nav>
-      <div className="hero-ask">
+    <div className="hero-ask">
       <div className="hero-answer">
         {question && <p style={{ color: "var(--text-muted)" }}>{question}</p>}
         {state === "listening" && !question && <p style={{ color: "var(--accent)" }}>Listening…</p>}
-        <p aria-hidden={!finished}>{shown}</p>
-        <p className="sr-only" aria-live="polite">
-          {finished ? answer?.text : ""}
-        </p>
-        {finished && answer?.link && (
+        <p aria-live="polite">{answer?.text}</p>
+        {answer?.link && (
           <a href={answer.link.href} className="link inline-block mt-1.5 py-1">
             {answer.link.label}
           </a>
@@ -213,7 +170,6 @@ export default function Assistant() {
           Voice input uses your browser’s speech service.
         </p>
       )}
-      </div>
-    </>
+    </div>
   );
 }

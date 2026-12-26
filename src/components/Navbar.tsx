@@ -93,7 +93,6 @@ export default function Navbar() {
           {open ? <X aria-hidden className="w-5 h-5" /> : <Menu aria-hidden className="w-5 h-5" />}
         </button>
       </nav>
-      <div aria-hidden className="progress" />
 
       {open && (
         <div className="md:hidden absolute top-full inset-x-0 px-6 pb-6 pt-2 bg-[var(--bg)] flex flex-col">

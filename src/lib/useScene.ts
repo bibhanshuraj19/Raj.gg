@@ -65,7 +65,7 @@ export function useScene(build: (stage: Stage) => Scene3D): {
         w: share(style, "--room-w", 1),
         h: share(style, "--room-h", 1),
       };
-      live.stage.setSize(w, h, Math.min(window.devicePixelRatio || 1, w < 640 ? 2 : 1.75) * quality);
+      live.stage.setSize(w, h, Math.min(window.devicePixelRatio || 1, 1.75) * quality);
       live.scene.resize(w * live.stage.room.w, h * live.stage.room.h);
     };
     const judge = (ms: number) => {
@@ -163,7 +163,8 @@ export function useScene(build: (stage: Stage) => Scene3D): {
         visible = e.isIntersecting;
         play();
       },
-      { rootMargin: "60px" }
+      // Only once it is well on screen, so that two scenes seldom run at the same time.
+      { rootMargin: "-10% 0px" }
     );
     const ro = new ResizeObserver(resize);
     [near, far, seen, ro].forEach((o) => o.observe(box));
