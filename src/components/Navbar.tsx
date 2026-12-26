@@ -1,10 +1,22 @@
 import Link from "next/link";
 import { Download, Menu, X } from "lucide-react";
+import { motion, useScroll } from "framer-motion";
 import { useState, useEffect } from "react";
+
+const navLinks = [
+  { label: "Voice", id: "voice" },
+  { label: "Projects", id: "projects" },
+  { label: "About", id: "about" },
+  { label: "Skills", id: "skills" },
+  { label: "Experience", id: "experience" },
+  { label: "Contact", id: "contact" },
+];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [active, setActive] = useState("");
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -12,22 +24,30 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+          else setActive((a) => (a === e.target.id ? "" : a));
+        }),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    navLinks.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
   const scrollTo = (id: string) => {
     setMobileOpen(false);
     const el = document.getElementById(id);
     if (el) {
       const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: "smooth" });
+      window.scrollTo({ top });
     }
   };
-
-  const navLinks = [
-    { label: "About", id: "about" },
-    { label: "Projects", id: "projects" },
-    { label: "Skills", id: "skills" },
-    { label: "Experience", id: "experience" },
-    { label: "Contact", id: "contact" },
-  ];
 
   return (
     <header
@@ -42,7 +62,7 @@ export default function Navbar() {
         <span
           className="font-bold text-base tracking-wider cursor-pointer"
           style={{ color: "var(--text-primary)" }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => window.scrollTo({ top: 0 })}
         >
           raj.gg
         </span>
@@ -53,14 +73,10 @@ export default function Navbar() {
             <button
               key={link.id}
               onClick={() => scrollTo(link.id)}
-              className="px-3.5 py-2 text-[13px] font-medium rounded-lg transition-colors duration-200"
-              style={{ color: "var(--text-secondary)" }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.color = "var(--text-primary)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.color = "var(--text-secondary)")
-              }
+              aria-current={active === link.id ? "true" : undefined}
+              className={`px-3.5 py-2 text-[13px] font-medium rounded-lg transition-colors duration-200 hover:text-[var(--text-primary)] ${
+                active === link.id ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
+              }`}
             >
               {link.label}
             </button>
@@ -90,6 +106,8 @@ export default function Navbar() {
         {/* Mobile menu button */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
           className="md:hidden p-2 transition-colors duration-200"
           style={{ color: "var(--text-secondary)" }}
         >
@@ -100,6 +118,11 @@ export default function Navbar() {
           )}
         </button>
       </nav>
+      <motion.div
+        aria-hidden
+        className="absolute bottom-0 inset-x-0 h-px origin-left"
+        style={{ scaleX: scrollYProgress, background: "var(--accent)" }}
+      />
 
       {/* Mobile Menu */}
       {mobileOpen && (

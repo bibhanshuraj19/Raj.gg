@@ -1,25 +1,33 @@
+import { ReactNode } from "react";
+import Reveal from "@/components/Reveal";
+import GradingDemo from "@/components/demos/GradingDemo";
+import GuardrailDemo from "@/components/demos/GuardrailDemo";
+import RetrievalDemo from "@/components/demos/RetrievalDemo";
+
 interface Project {
   id: string;
   title: string;
   description: string;
   technologies: string[];
+  demo: ReactNode;
 }
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <div
-      className="group py-8 transition-colors duration-200"
+    <article
+      className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center py-12"
       style={{ borderBottom: "1px solid var(--border)" }}
     >
+      <Reveal>
       <h3
-        className="text-lg sm:text-xl font-semibold mb-3"
+        className="text-xl sm:text-2xl font-semibold tracking-tight mb-3"
         style={{ color: "var(--text-primary)" }}
       >
         {project.title}
       </h3>
 
       <p
-        className="text-sm leading-relaxed mb-5 max-w-3xl"
+        className="text-[15px] leading-[1.75] mb-6 max-w-3xl"
         style={{ color: "var(--text-secondary)" }}
       >
         {project.description}
@@ -32,21 +40,17 @@ function ProjectCard({ project }: { project: Project }) {
           </span>
         ))}
       </div>
-    </div>
+      </Reveal>
+      <Reveal delay={0.1} className="min-w-0">{project.demo}</Reveal>
+    </article>
   );
 }
 
 export default function Projects() {
   const projects: Project[] = [
     {
-      id: "voice-agent",
-      title: "Production Voice Agent Platform",
-      description:
-        "Real-time STT/TTS voice agent with Deepgram + OpenAI response generation. RAG pipeline with Pinecone for context-aware voice conversations. FastAPI + WebSockets backend with sub-second response times. Handles concurrent sessions at scale.",
-      technologies: ["Python", "Deepgram", "OpenAI", "FastAPI", "WebSockets", "Pinecone", "Redis"],
-    },
-    {
       id: "ai-evaluation-bot",
+      demo: <GradingDemo />,
       title: "AI-Powered Evaluation Bot",
       description:
         "95% grading accuracy across 200+ student submissions. Automated 85% of evaluation steps, cutting grading time by 60%. Intelligent rubric matching and automated feedback generation.",
@@ -54,6 +58,7 @@ export default function Projects() {
     },
     {
       id: "rag-chatbot",
+      demo: <RetrievalDemo />,
       title: "Multi-Document RAG Chatbot",
       description:
         "Contextual Q&A over 500+ academic documents with 95% retrieval accuracy. 40% improvement in user satisfaction through claim validation. Vector similarity search for efficient document retrieval.",
@@ -61,6 +66,7 @@ export default function Projects() {
     },
     {
       id: "learning-agent",
+      demo: <GuardrailDemo />,
       title: "LLM-Powered Learning Agent",
       description:
         "RAG architecture for precise answers from research papers. NVIDIA NeMo Guardrails for content safety and quality. Custom RAGAS metrics for response quality evaluation.",
@@ -82,7 +88,7 @@ export default function Projects() {
         className="text-sm mb-6"
         style={{ color: "var(--text-muted)" }}
       >
-        A selection of AI-powered products and tools.
+        A selection of AI-powered products and tools. Each one has a small demo you can play with.
       </p>
 
       <div>

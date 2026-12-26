@@ -1,3 +1,5 @@
+import Reveal from "@/components/Reveal";
+
 export default function About() {
   return (
     <section id="about" className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-20">
@@ -17,7 +19,7 @@ export default function About() {
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-12">
-        <div className="md:col-span-3 space-y-5">
+        <Reveal className="md:col-span-3 space-y-5">
           <p
             className="text-[15px] leading-[1.75]"
             style={{ color: "var(--text-secondary)" }}
@@ -42,9 +44,9 @@ export default function About() {
             pipelines, you&apos;ll find me exploring new ML research and contributing
             to practical AI engineering.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="md:col-span-2 flex items-start justify-center">
+        <Reveal delay={0.1} className="md:col-span-2 flex items-start justify-center">
           <div className="w-full max-w-[220px] aspect-square rounded-2xl overflow-hidden border border-[var(--border)]">
             <img
               src="/me.png"
@@ -53,7 +55,7 @@ export default function About() {
               draggable={false}
             />
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

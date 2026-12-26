@@ -1,4 +1,10 @@
+import { motion, useScroll } from "framer-motion";
+import { useRef } from "react";
+
 export default function Experience() {
+  const list = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 0.75", "end 0.6"] });
+
   const experiences = [
     {
       company: "Makunai Global",
@@ -34,7 +40,12 @@ export default function Experience() {
         From building voice agents to scaling AI at production.
       </p>
 
-      <div className="space-y-0">
+      <div ref={list} className="relative pl-6 sm:pl-10">
+        <div className="absolute left-0 inset-y-0 w-px" style={{ background: "var(--border-hover)" }} />
+        <motion.div
+          className="absolute left-0 inset-y-0 w-px origin-top"
+          style={{ background: "var(--accent)", scaleY: scrollYProgress }}
+        />
         {experiences.map((exp, i) => (
           <div
             key={i}

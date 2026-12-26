@@ -1,9 +1,12 @@
+import VoiceOrb from "@/components/demos/VoiceOrb";
+
 export default function Hero() {
   return (
-    <section className="max-w-6xl w-full mx-auto px-6 sm:px-8 pt-36 sm:pt-44 pb-12">
+    <section className="max-w-6xl w-full mx-auto px-6 sm:px-8 pt-28 sm:pt-32 pb-16 md:min-h-[100svh] grid md:grid-cols-[1.15fr_1fr] gap-10 items-center">
+      <div>
       {/* Name + Title */}
       <div className="mb-6 fade-in fade-in-delay-1">
-        <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.05]">
+        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
           <span style={{ color: "var(--text-primary)" }}>Bibhanshu Raj</span>
         </h1>
         <p
@@ -27,7 +30,7 @@ export default function Hero() {
       </p>
 
       {/* CTAs */}
-      <div className="fade-in fade-in-delay-3 flex flex-wrap items-center gap-4 mb-10">
+      <div className="fade-in fade-in-delay-3 flex flex-wrap items-center gap-4">
         <a href="#projects" className="btn-primary">
           View Projects
           <svg
@@ -47,6 +50,11 @@ export default function Hero() {
         <a href="#contact" className="btn-secondary">
           Get in Touch
         </a>
+      </div>
+      </div>
+
+      <div className="fade-in fade-in-delay-4">
+        <VoiceOrb />
       </div>
     </section>
   );

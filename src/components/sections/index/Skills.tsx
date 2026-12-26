@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReactNode } from "react";
+import Reveal from "@/components/Reveal";
 
 interface SkillItem {
   name: string;
@@ -186,7 +187,7 @@ export default function Skills() {
 
       <div className="space-y-12">
         {categories.map((cat) => (
-          <div key={cat.title}>
+          <Reveal key={cat.title}>
             <h3
               className="text-xs font-semibold uppercase tracking-[0.15em] mb-5"
               style={{ color: "var(--text-muted)" }}
@@ -198,7 +199,7 @@ export default function Skills() {
                 <SkillBadge key={item.name} {...item} />
               ))}
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
     </section>
