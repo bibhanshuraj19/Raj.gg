@@ -1,16 +1,10 @@
+import { useState } from "react";
+import Reveal from "@/components/Reveal";
 import Link from "next/link";
 
+const EMAIL = "rajbibhanshu19@gmail.com";
+
 const socials = [
-  {
-    name: "Email",
-    href: "mailto:rajbibhanshu19@gmail.com",
-    value: "rajbibhanshu19@gmail.com",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-      </svg>
-    ),
-  },
   {
     name: "GitHub",
     href: "https://github.com/bibhanshuraj19",
@@ -54,6 +48,18 @@ const socials = [
 ];
 
 export default function Contact() {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
   return (
     <section
       id="contact"
@@ -68,19 +74,31 @@ export default function Contact() {
         Let&apos;s Build Something
       </h2>
       <p
-        className="text-sm mb-14 max-w-lg"
+        className="text-sm mb-10 max-w-lg"
         style={{ color: "var(--text-muted)" }}
       >
         Have a project in mind? I&apos;m always open to discussing new opportunities.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <Reveal className="flex flex-wrap items-center gap-x-6 gap-y-4 mb-12">
+        <a
+          href={`mailto:${EMAIL}`}
+          className="text-xl sm:text-3xl font-semibold tracking-tight underline decoration-1 underline-offset-8 decoration-[var(--border-hover)] hover:decoration-[var(--accent)] transition-colors"
+        >
+          {EMAIL}
+        </a>
+        <button type="button" className="pill" onClick={copy} aria-live="polite">
+          {copied ? "Copied" : "Copy email"}
+        </button>
+      </Reveal>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {socials.map((social) => (
           <Link
             key={social.name}
             href={social.href}
-            target={social.name === "Email" ? undefined : "_blank"}
-            rel={social.name === "Email" ? undefined : "noopener noreferrer"}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center gap-4 px-5 py-4 rounded-xl transition-all duration-200 group"
             style={{
               background: "var(--bg-card)",
