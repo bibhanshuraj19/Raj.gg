@@ -1,4 +1,7 @@
+import dynamic from "next/dynamic";
 import { useState } from "react";
+
+const WaveField = dynamic(() => import("@/components/scenes/WaveField"), { ssr: false });
 
 const EMAIL = "rajbibhanshu19@gmail.com";
 
@@ -24,7 +27,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-20">
+    <section id="contact" className="max-w-6xl w-full mx-auto px-6 sm:px-8 pt-20">
       <div className="separator mb-20" />
       <h2 className="section-title">Let&apos;s Build Something</h2>
       <p className="section-lead mb-10">Have a project in mind? I&apos;m always open to discussing new opportunities.</p>
@@ -56,6 +59,9 @@ export default function Contact() {
           </div>
         ))}
       </dl>
+      <div className="wave-band">
+        <WaveField />
+      </div>
     </section>
   );
 }

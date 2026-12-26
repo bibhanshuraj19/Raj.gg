@@ -32,7 +32,7 @@ export default function ProjectPage({ project, next }: Props) {
           Back to projects
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center mt-12 mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-14 items-center mt-12 mb-20">
           <div>
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08] mb-5">{project.title}</h1>
             <p className="body-text sm:text-lg mb-5">{project.overview}</p>
