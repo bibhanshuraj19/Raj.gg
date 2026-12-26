@@ -33,8 +33,8 @@ export const ANSWERS: Answer[] = [
     link: { label: "Read about the grading bot", href: "/projects/ai-evaluation-bot" },
   },
   {
-    keywords: ["pcb", "circuit", "board", "boards", "inspection", "camera", "vision", "goa", "factory"],
-    text: "During his internship at SmartLink Holdings in Goa, Raj validated a computer vision tool that finds errors on circuit boards from a live camera feed.",
+    keywords: ["pcb", "circuit", "board", "boards", "inspection", "camera", "vision", "goa", "factory", "yolo", "opencv"],
+    text: "At SmartLink Holdings in Goa, Raj and his team trained a YOLOv7 model to find part errors on circuit boards from a live camera feed. It was over 94 percent accurate.",
     link: { label: "Watch the inspection line", href: "/projects/pcb-inspection" },
   },
   {

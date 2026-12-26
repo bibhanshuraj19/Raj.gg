@@ -43,21 +43,19 @@ export const PROJECTS: Project[] = [
     status: "Internship at SmartLink Holdings, Goa, 2024",
     title: "PCB Inspection on a Live Camera",
     summary:
-      "Finding errors on circuit boards while a camera watches them. During my internship I validated a computer vision tool that does this from live camera feeds.",
+      "Finds part errors on circuit boards from a live camera feed, with over 94% accuracy. Our team built it and trained the YOLOv7 model during my internship.",
     overview:
-      "A computer vision tool that spots errors on printed circuit boards. I validated it on live camera feeds during my engineering internship at SmartLink Holdings.",
+      "A computer vision system that watches circuit boards through a live camera and spots errors in their parts. I built it with the team at SmartLink Holdings during my engineering internship.",
     highlights: [
-      { title: "Tested on live video", text: "I validated the tool using live camera feeds of circuit boards." },
+      { title: "Over 94% accurate", text: "At detecting part errors on circuit boards." },
+      { title: "Our own trained model", text: "We trained YOLOv7 to recognize part errors, and built the system around it with OpenCV." },
+      { title: "Works on live video", text: "It inspects boards straight from the camera feed." },
       {
         title: "What the scene shows",
         text: "Missing parts, solder bridges and shifted chips are common faults on circuit boards. The scene simulates them, so you can see how an inspection works.",
       },
-      {
-        title: "Also at SmartLink",
-        text: "I built a warehouse inventory system with Python and PostgreSQL. It cut the time spent logging parts by about 40%.",
-      },
     ],
-    technologies: [],
+    technologies: ["YOLOv7", "OpenCV"],
   },
   {
     id: "learning-agent",
