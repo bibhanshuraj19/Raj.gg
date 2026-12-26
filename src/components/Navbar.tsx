@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { Download, Menu, X } from "lucide-react";
 import { motion, useScroll } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-const navLinks = [
+const LINKS = [
   { label: "Voice", id: "voice" },
   { label: "Projects", id: "projects" },
   { label: "About", id: "about" },
@@ -12,15 +11,27 @@ const navLinks = [
   { label: "Contact", id: "contact" },
 ];
 
+function Resume({ className }: { className: string }) {
+  // Set in next.config.mjs. The link appears once public/Resume.pdf exists.
+  if (!process.env.HAS_RESUME) return null;
+  return (
+    <a href="/Resume.pdf" download="Bibhanshu_Raj_Resume.pdf" className={className}>
+      <Download aria-hidden className="w-3.5 h-3.5" />
+      Resume
+    </a>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -33,89 +44,58 @@ export default function Navbar() {
         }),
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    navLinks.forEach(({ id }) => {
+    LINKS.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
     return () => io.disconnect();
   }, []);
 
-  const scrollTo = (id: string) => {
-    setMobileOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top });
-    }
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#0a0a0a]/90 backdrop-blur-xl border-b border-[#1a1a1a]"
-          : "bg-transparent"
+      className={`fixed top-0 inset-x-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || open ? "bg-[#0a0a0a] border-[var(--border)]" : "border-transparent"
       }`}
     >
-      <nav className="max-w-6xl w-full mx-auto flex h-16 px-6 sm:px-8 items-center justify-between">
-        {/* Logo */}
-        <span
-          className="font-bold text-base tracking-wider cursor-pointer"
-          style={{ color: "var(--text-primary)" }}
-          onClick={() => window.scrollTo({ top: 0 })}
-        >
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <nav aria-label="Main" className="max-w-6xl w-full mx-auto flex h-16 px-6 sm:px-8 items-center justify-between">
+        <a href="#top" className="font-semibold text-lg py-2" translate="no">
           raj.gg
-        </span>
+        </a>
 
-        {/* Center Nav Links */}
         <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => scrollTo(link.id)}
-              aria-current={active === link.id ? "true" : undefined}
-              className={`px-3.5 py-2 text-[13px] font-medium rounded-lg transition-colors duration-200 hover:text-[var(--text-primary)] ${
-                active === link.id ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
+          {LINKS.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              aria-current={active === l.id ? "true" : undefined}
+              className={`px-3 py-2 text-[15px] transition-colors duration-200 hover:text-[var(--text-primary)] ${
+                active === l.id ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
               }`}
             >
-              {link.label}
-            </button>
+              {l.label}
+            </a>
           ))}
+          <Resume className="flex items-center gap-1.5 pl-3 py-2 text-[15px]" />
         </div>
 
-        {/* Right Side */}
-        <div className="hidden md:flex items-center gap-4">
-          <Link
-            draggable={false}
-            href="/Resume.pdf"
-            download="Bibhanshu_Raj_Resume.pdf"
-            className="flex items-center gap-1.5 text-[13px] font-medium transition-colors duration-200"
-            style={{ color: "var(--text-secondary)" }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.color = "var(--text-primary)")
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.color = "var(--text-secondary)")
-            }
-          >
-            <Download className="w-3.5 h-3.5" />
-            Resume
-          </Link>
-        </div>
-
-        {/* Mobile menu button */}
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-          className="md:hidden p-2 transition-colors duration-200"
-          style={{ color: "var(--text-secondary)" }}
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          className="md:hidden icon-btn -mr-3"
         >
-          {mobileOpen ? (
-            <X className="w-5 h-5" />
-          ) : (
-            <Menu className="w-5 h-5" />
-          )}
+          {open ? <X aria-hidden className="w-5 h-5" /> : <Menu aria-hidden className="w-5 h-5" />}
         </button>
       </nav>
       <motion.div
@@ -124,38 +104,15 @@ export default function Navbar() {
         style={{ scaleX: scrollYProgress, background: "var(--accent)" }}
       />
 
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm md:hidden z-40"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="fixed inset-x-0 top-16 p-4 md:hidden z-50 bg-[#0a0a0a] border-b border-[#1a1a1a]">
-            <div className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => scrollTo(link.id)}
-                  className="px-4 py-3 text-left text-sm rounded-lg transition-colors duration-200 hover:bg-white/[0.04]"
-                  style={{ color: "var(--text-secondary)" }}
-                >
-                  {link.label}
-                </button>
-              ))}
-              <div className="separator my-2" />
-              <Link
-                href="/Resume.pdf"
-                download="Bibhanshu_Raj_Resume.pdf"
-                className="flex items-center gap-2 px-4 py-3 text-sm rounded-lg transition-colors duration-200 hover:bg-white/[0.04]"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                <Download className="w-3.5 h-3.5" />
-                Resume
-              </Link>
-            </div>
-          </div>
-        </>
+      {open && (
+        <div className="md:hidden absolute top-full inset-x-0 px-6 pb-6 pt-2 bg-[#0a0a0a] border-b border-[var(--border)] flex flex-col">
+          {LINKS.map((l) => (
+            <a key={l.id} href={`#${l.id}`} onClick={() => setOpen(false)} className="py-3 text-2xl font-medium">
+              {l.label}
+            </a>
+          ))}
+          <Resume className="flex items-center gap-2 py-3 text-lg" />
+        </div>
       )}
     </header>
   );

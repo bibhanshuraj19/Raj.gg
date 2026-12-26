@@ -25,13 +25,10 @@ export default function Education() {
     >
       <div className="separator mb-20" />
 
-      <h2
-        className="text-2xl sm:text-3xl font-bold tracking-tight mb-4"
-        style={{ color: "var(--text-primary)" }}
-      >
+      <h2 className="section-title">
         Education
       </h2>
-      <p className="text-sm mb-14" style={{ color: "var(--text-muted)" }}>
+      <p className="section-lead mb-14">
         Academic background and coursework.
       </p>
 
@@ -94,10 +91,10 @@ export default function Education() {
                     style={{ color: "var(--text-muted)" }}
                   />
                   <span
-                    className="text-xs font-semibold uppercase tracking-[0.15em]"
+                    className="text-sm"
                     style={{ color: "var(--text-muted)" }}
                   >
-                    Relevant Courses
+                    Relevant courses
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">

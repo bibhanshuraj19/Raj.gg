@@ -30,13 +30,10 @@ export default function Experience() {
     >
       <div className="separator mb-20" />
 
-      <h2
-        className="text-2xl sm:text-3xl font-bold tracking-tight mb-4"
-        style={{ color: "var(--text-primary)" }}
-      >
+      <h2 className="section-title">
         Where I&apos;ve Worked
       </h2>
-      <p className="text-sm mb-14" style={{ color: "var(--text-muted)" }}>
+      <p className="section-lead mb-14">
         From building voice agents to scaling AI at production.
       </p>
 
@@ -70,7 +67,7 @@ export default function Experience() {
                 </p>
               </div>
               <span
-                className="text-xs font-mono shrink-0 mt-1"
+                className="text-sm shrink-0 mt-1"
                 style={{ color: "var(--text-muted)" }}
               >
                 {exp.period}

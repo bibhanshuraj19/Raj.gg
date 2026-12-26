@@ -8,10 +8,10 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        display: ["Inter", "sans-serif"],
-        label: ["Inter", "sans-serif"],
-        mono: ["'JetBrains Mono'", "Menlo", "monospace"],
+        sans: ["'Familjen Grotesk Variable'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ["'Familjen Grotesk Variable'", "sans-serif"],
+        label: ["'Familjen Grotesk Variable'", "sans-serif"],
+        mono: ["'JetBrains Mono Variable'", "Menlo", "monospace"],
       },
       colors: {
         surface: {

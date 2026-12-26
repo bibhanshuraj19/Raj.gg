@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
+import { speak, stopSpeaking } from "@/lib/speech";
 import { useCanvas } from "@/lib/useCanvas";
 
 /*
@@ -72,12 +74,15 @@ export default function VoiceDemo() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [lines, setLines] = useState<Line[]>([]);
   const [interrupted, setInterrupted] = useState(false);
+  const [sound, setSound] = useState(false);
+  const soundOn = useRef(false);
   const run = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box, { once: true, amount: 0.4 });
 
-  const play = useCallback(async (turn: Turn, keep: Line[]) => {
+  const play = useCallback(async (turn: Turn, keep: Line[], lang = "en") => {
     const id = ++run.current;
+    stopSpeaking();
     const alive = () => run.current === id;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -108,7 +113,9 @@ export default function VoiceDemo() {
       if (!alive()) return;
     }
     setPhase("speak");
-    await type("Agent", turn.reply, 42);
+    const voice = soundOn.current ? speak(turn.reply, `${lang}-IN`) : Promise.resolve();
+    await type("Agent", turn.reply, soundOn.current ? 62 : 42);
+    await voice;
     if (alive()) setPhase("idle");
   }, []);
 
@@ -116,7 +123,7 @@ export default function VoiceDemo() {
     (i: number) => {
       setScript(i);
       setInterrupted(false);
-      play(SCRIPTS[i], []);
+      play(SCRIPTS[i], [], SCRIPTS[i].lang);
     },
     [play]
   );
@@ -124,16 +131,17 @@ export default function VoiceDemo() {
   const interrupt = () => {
     setInterrupted(true);
     const kept = lines.map((l, i) => (i === lines.length - 1 ? { ...l, cut: true } : l));
-    play(SCRIPTS[script].interrupt, kept);
+    play(SCRIPTS[script].interrupt, kept, SCRIPTS[script].lang);
   };
 
   useEffect(() => {
-    if (seen) start(0);
+    if (seen && run.current === 0) start(0);
   }, [seen, start]);
 
   useEffect(
     () => () => {
       run.current++;
+      stopSpeaking();
     },
     []
   );
@@ -188,7 +196,7 @@ export default function VoiceDemo() {
       <div className="mt-6 h-[312px] sm:h-[264px] flex flex-col justify-end gap-3 overflow-hidden" lang={SCRIPTS[script].lang}>
         {lines.map((l, i) =>
           l.who === "Action" ? (
-            <p key={i} lang="en" className="font-mono text-xs" style={{ color: "var(--accent)" }}>
+            <p key={i} lang="en" className="text-sm" style={{ color: "var(--accent)" }}>
               {l.text}
             </p>
           ) : (
@@ -222,7 +230,21 @@ export default function VoiceDemo() {
           Interrupt
         </button>
       </div>
-      <p className="text-xs mt-4" style={{ color: "var(--text-muted)" }}>
+      <button
+        type="button"
+        aria-pressed={sound}
+        className="flex items-center gap-2 text-sm mt-4 py-2 hover:text-[var(--accent)] transition-colors"
+        onClick={() => {
+          soundOn.current = !sound;
+          setSound(!sound);
+          if (sound) stopSpeaking();
+          else start(script);
+        }}
+      >
+        {sound ? <Volume2 aria-hidden className="w-4 h-4" /> : <VolumeX aria-hidden className="w-4 h-4" />}
+        {sound ? "Sound is on" : "Hear it out loud"}
+      </button>
+      <p className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>
         Try it: press Interrupt while the agent is speaking. This is a scripted simulation.
       </p>
     </div>

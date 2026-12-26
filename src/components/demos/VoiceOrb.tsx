@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useCanvas } from "@/lib/useCanvas";
 
-const STATES = [
-  { label: "Listening", amp: 0.05, freq: 2.2, speed: 1.1, spin: 0.15 },
-  { label: "Thinking", amp: 0.025, freq: 5, speed: 2.6, spin: 0.75 },
-  { label: "Speaking", amp: 0.17, freq: 3, speed: 3.6, spin: 0.25 },
-];
+export type OrbState = "idle" | "listening" | "thinking" | "speaking";
+
+const LOOK: Record<OrbState, { amp: number; freq: number; speed: number; spin: number; tint: number }> = {
+  idle: { amp: 0.03, freq: 2, speed: 0.7, spin: 0.1, tint: 0.75 },
+  listening: { amp: 0.09, freq: 2.4, speed: 2.4, spin: 0.15, tint: 0.35 },
+  thinking: { amp: 0.03, freq: 5, speed: 2.6, spin: 1.1, tint: 0.6 },
+  speaking: { amp: 0.17, freq: 3, speed: 4.2, spin: 0.25, tint: 0.3 },
+};
 const COUNT = 900;
 
-/** A sphere of points that moves like a voice agent: listening, thinking, speaking. */
-export default function VoiceOrb() {
-  const [state, setState] = useState(0);
-  const cur = useRef({ ...STATES[0], phase: 0, angle: 0, tiltX: 0, tiltY: 0 });
+/** A sphere of points that shows what the assistant is doing. */
+export default function VoiceOrb({ state }: { state: OrbState }) {
+  const cur = useRef({ ...LOOK.idle, phase: 0, angle: 0, tiltX: 0, tiltY: 0 });
   const pointer = useRef({ x: 0, y: 0 });
+  const moving = useRef(true);
 
   const points = useMemo(
     () =>
@@ -26,12 +29,7 @@ export default function VoiceOrb() {
   );
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setTimeout(() => setState((s) => (s + 1) % STATES.length), 4200);
-    return () => clearTimeout(id);
-  }, [state]);
-
-  useEffect(() => {
+    moving.current = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const move = (e: PointerEvent) => {
       pointer.current = {
         x: (e.clientX / window.innerWidth) * 2 - 1,
@@ -42,19 +40,15 @@ export default function VoiceOrb() {
     return () => window.removeEventListener("pointermove", move);
   }, []);
 
-  const moving = useRef(true);
-  useEffect(() => {
-    moving.current = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
-
   const ref = useCanvas((ctx, w, h, _t, dt) => {
     const c = cur.current;
-    const target = STATES[state];
-    const k = Math.min(1, dt * 3);
+    const target = LOOK[state];
+    const k = Math.min(1, dt * 4);
     c.amp += (target.amp - c.amp) * k;
     c.freq += (target.freq - c.freq) * k;
     c.speed += (target.speed - c.speed) * k;
     c.spin += (target.spin - c.spin) * k;
+    c.tint += (target.tint - c.tint) * k;
     if (moving.current) {
       c.phase += c.speed * dt;
       c.angle += c.spin * dt;
@@ -62,7 +56,7 @@ export default function VoiceOrb() {
       c.tiltY += (pointer.current.x * 0.6 - c.tiltY) * k;
     }
 
-    const R = Math.min(w, h) * 0.37;
+    const R = Math.min(w, h) * 0.39;
     const ca = Math.cos(c.angle + c.tiltY);
     const sa = Math.sin(c.angle + c.tiltY);
     const cb = Math.cos(c.tiltX + 0.25);
@@ -79,33 +73,13 @@ export default function VoiceOrb() {
       const z = py * r * sb + z0 * cb;
       const scale = 1 / (1.35 - z * 0.35);
       const depth = Math.max(0, Math.min(1, (z + 1.1) / 2.2));
-      const size = 0.7 + depth * 1.5;
+      const size = 0.7 + depth * 1.6;
       ctx.globalAlpha = 0.08 + depth * depth * 0.85;
-      ctx.fillStyle = wave > 0.55 ? "#34d399" : "#ededed";
+      ctx.fillStyle = wave > c.tint ? "#34d399" : "#ededed";
       ctx.fillRect(w / 2 + x * R * scale - size / 2, h / 2 + y * R * scale - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
   });
 
-  return (
-    <button
-      type="button"
-      onClick={() => setState((s) => (s + 1) % STATES.length)}
-      aria-label="Animated voice orb. Tap to change what it is doing"
-      className="block w-full max-w-[420px] mx-auto rounded-2xl"
-    >
-      <canvas ref={ref} className="block w-full aspect-square" aria-hidden />
-      <span className="flex justify-center gap-5 text-[13px]" aria-hidden>
-        {STATES.map((s, i) => (
-          <span
-            key={s.label}
-            className="transition-colors duration-500"
-            style={{ color: i === state ? "var(--accent)" : "var(--text-muted)" }}
-          >
-            {s.label}
-          </span>
-        ))}
-      </span>
-    </button>
-  );
+  return <canvas ref={ref} className="block w-full h-full" aria-hidden />;
 }
