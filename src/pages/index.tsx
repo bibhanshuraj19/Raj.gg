@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/sections/index/Hero";
 import About from "@/components/sections/index/About";
 import Voice from "@/components/sections/index/Voice";
+import Research from "@/components/sections/index/Research";
 import Projects from "@/components/sections/index/Projects";
 import Skills from "@/components/sections/index/Skills";
 import Experience from "@/components/sections/index/Experience";
@@ -24,6 +25,7 @@ export default function IndexPage() {
       <main id="main">
         <Hero />
         <Voice />
+        <Research />
         <Projects />
         <About />
         <Skills />
