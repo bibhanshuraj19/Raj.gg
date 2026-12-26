@@ -18,7 +18,7 @@ export default function Experience() {
       role: "Engineering Intern",
       period: "May 2024 — Jul 2024",
       description:
-        "Engineered a warehouse inventory system using Python and PostgreSQL, reducing parts logging time by ~40%. Validated a computer vision-based PCB error detection tool using live camera feeds.",
+        "Engineered a warehouse inventory system using Python and PostgreSQL, reducing parts logging time by ~40%. Built a PCB inspection system with the team, training a YOLOv7 model to detect part errors from live camera feeds with over 94% accuracy.",
     },
 
   ];
