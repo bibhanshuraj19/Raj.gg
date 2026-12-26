@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic";
 import { useRef } from "react";
-import VoiceDemo from "@/components/demos/VoiceDemo";
 
 const StoryScene = dynamic(() => import("@/components/scenes/StoryScene"), { ssr: false });
 
@@ -59,14 +58,6 @@ export default function Voice() {
             </article>
           ))}
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center mt-16">
-        <div>
-          <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-4">Try a conversation</h3>
-          <p className="body-text">Pick one, turn the sound on, and cut the agent off while it&apos;s talking.</p>
-        </div>
-        <VoiceDemo />
       </div>
     </section>
   );

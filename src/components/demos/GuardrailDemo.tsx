@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
+import dynamic from "next/dynamic";
+
+const ShieldScene = dynamic(() => import("@/components/scenes/ShieldScene"), { ssr: false });
 
 interface Item {
   q: string;
@@ -26,6 +29,7 @@ type Phase = "ask" | "gate" | "passed" | "blocked";
 /** Send a question at the guardrail: it gets through to the papers, or bounces off. */
 export default function GuardrailDemo() {
   const [n, setN] = useState(0);
+  const [asked, setAsked] = useState(0);
   const [phase, setPhase] = useState<Phase>("ask");
   const [text, setText] = useState("");
   const [done, setDone] = useState(false);
@@ -40,16 +44,17 @@ export default function GuardrailDemo() {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, still ? 0 : ms));
     const item = ITEMS[i];
     setN(i);
+    setAsked(id);
     setPhase("ask");
     setText("");
     setDone(false);
-    await wait(350);
+    await wait(600);
     if (!alive()) return;
     setPhase("gate");
     await wait(750);
     if (!alive()) return;
     setPhase(item.scores ? "passed" : "blocked");
-    await wait(700);
+    await wait(1100);
     const words = item.answer.split(" ");
     for (let w = still ? words.length : 1; w <= words.length; w++) {
       if (!alive()) return;
@@ -71,43 +76,17 @@ export default function GuardrailDemo() {
 
   const { scores } = ITEMS[n];
   const blocked = phase === "blocked";
-  const left = { ask: "6%", gate: "44%", passed: "94%", blocked: "16%" }[phase];
 
   return (
-    <div ref={box} className="card p-5 sm:p-6">
-      <div className="relative h-24" aria-hidden>
-        <span className="absolute inset-x-0 top-8 h-px bg-[var(--border-hover)]" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <motion.span
-            key={i}
-            className="absolute left-1/2 w-[3px] h-[9px] -translate-x-1/2 rounded-full"
-            style={{ top: 6 + i * 11.5 }}
-            animate={{
-              backgroundColor: blocked ? "#f87171" : phase === "passed" ? "#34d399" : "#808080",
-              // The bars part to let a question through.
-              y: phase === "passed" ? (i < 2 ? -9 : i > 2 ? 9 : 0) : 0,
-              opacity: phase === "passed" && i === 2 ? 0 : 1,
-            }}
-            transition={{ duration: 0.25 }}
-          />
-        ))}
-        <motion.span
-          className="absolute top-8 w-5 h-5 rounded-full"
-          style={{ x: "-50%", y: "-50%" }}
-          initial={false}
-          animate={{ left, backgroundColor: blocked ? "#f87171" : phase === "passed" ? "#34d399" : "#ededed" }}
-          transition={phase === "ask" ? { duration: 0 } : blocked ? { type: "spring", stiffness: 260, damping: 14 } : { duration: 0.6, ease: "easeInOut" }}
-        />
-        <div className="absolute bottom-0 inset-x-0 flex justify-between text-sm text-[var(--text-muted)]">
-          <span>Question</span>
-          <span className={blocked ? "text-[#f87171]" : phase === "passed" ? "text-[var(--accent)]" : ""}>
-            {blocked ? "Off topic" : phase === "passed" ? "On topic" : "Guardrail"}
-          </span>
-          <span>Papers</span>
-        </div>
+    <div ref={box}>
+      <div role="img" aria-label="A question flies at a shield around the research papers" className="scene-box">
+        <ShieldScene phase={phase} n={n} id={asked} />
       </div>
+      <p className="text-center text-sm -mt-2 transition-colors duration-300" style={{ color: blocked ? "#f87171" : phase === "passed" ? "var(--accent)" : "var(--text-muted)" }}>
+        {blocked ? "Off topic, so the guardrail stops it" : phase === "passed" ? "On topic, so it reaches the papers" : "Checking the question…"}
+      </p>
 
-      <p className="text-lg font-semibold tracking-tight mt-7">{ITEMS[n].q}</p>
+      <p className="text-lg font-semibold tracking-tight mt-6">{ITEMS[n].q}</p>
       <p className="text-[15px] leading-relaxed mt-2 min-h-[100px] sm:min-h-[52px] text-[var(--text-secondary)]" aria-live="polite" aria-busy={!done}>
         {text}
       </p>

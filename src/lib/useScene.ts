@@ -2,14 +2,18 @@ import { RefObject, useEffect, useRef, useState } from "react";
 import { WebGLRenderer } from "three";
 
 export interface Scene3D {
-  /** Called every frame while the scene is on screen. `t` stands still when motion is reduced. */
-  frame: (t: number, dt: number) => void;
+  /**
+   * Called every frame while the scene is on screen. `t` stands still when motion
+   * is reduced; `still` lets a scene jump straight to its end state in that case.
+   */
+  frame: (t: number, dt: number, still: boolean) => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
 }
 
 /**
- * Puts a WebGL canvas in a div and runs it only while it can be seen.
+ * Puts a WebGL canvas in a div. It is created when the reader gets close, runs only
+ * while it can be seen, and on phones is thrown away again when far off screen.
  * `failed` is true when the browser has no WebGL, so a fallback can be shown.
  */
 export function useScene(build: (renderer: WebGLRenderer) => Scene3D): {
@@ -25,20 +29,9 @@ export function useScene(build: (renderer: WebGLRenderer) => Scene3D): {
   useEffect(() => {
     const box = ref.current;
     if (!box) return;
-    let renderer: WebGLRenderer;
-    try {
-      renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    } catch {
-      setFailed(true);
-      return;
-    }
-    const canvas = renderer.domElement;
-    canvas.style.cssText = "display:block;width:100%;height:100%";
-    canvas.setAttribute("aria-hidden", "true");
-    box.appendChild(canvas);
-
-    const scene = buildRef.current(renderer);
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let live: { renderer: WebGLRenderer; scene: Scene3D } | null = null;
+    let visible = false;
     let raf = 0;
     let last = 0;
     let t = 3;
@@ -46,43 +39,71 @@ export function useScene(build: (renderer: WebGLRenderer) => Scene3D): {
     const resize = () => {
       const w = box.clientWidth;
       const h = box.clientHeight;
-      if (!w || !h) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 640 ? 2 : 1.75));
-      renderer.setSize(w, h, false);
-      scene.resize(w, h);
+      if (!live || !w || !h) return;
+      live.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 640 ? 2 : 1.75));
+      live.renderer.setSize(w, h, false);
+      live.scene.resize(w, h);
     };
     const loop = (now: number) => {
+      if (!live) return;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
       last = now;
-      if (!still.matches) t += dt;
-      scene.frame(t, dt);
+      if (!reduced.matches) t += dt;
+      live.scene.frame(t, dt, reduced.matches);
       raf = requestAnimationFrame(loop);
     };
+    const play = () => {
+      cancelAnimationFrame(raf);
+      last = 0;
+      if (visible && live) {
+        raf = requestAnimationFrame(loop);
+        setReady(true);
+      }
+    };
+    const create = () => {
+      if (live) return;
+      let renderer: WebGLRenderer;
+      try {
+        renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      } catch {
+        setFailed(true);
+        return;
+      }
+      const canvas = renderer.domElement;
+      canvas.style.cssText = "display:block;width:100%;height:100%";
+      canvas.setAttribute("aria-hidden", "true");
+      box.appendChild(canvas);
+      live = { renderer, scene: buildRef.current(renderer) };
+      resize();
+      play();
+    };
+    const destroy = () => {
+      cancelAnimationFrame(raf);
+      if (!live) return;
+      live.scene.dispose();
+      live.renderer.dispose();
+      live.renderer.forceContextLoss();
+      live.renderer.domElement.remove();
+      live = null;
+    };
 
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(box);
-    const io = new IntersectionObserver(
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && create(), { rootMargin: "500px" });
+    const far = new IntersectionObserver(([e]) => !e.isIntersecting && window.innerWidth < 768 && destroy(), {
+      rootMargin: "2600px",
+    });
+    const seen = new IntersectionObserver(
       ([e]) => {
-        cancelAnimationFrame(raf);
-        last = 0;
-        if (e.isIntersecting) {
-          raf = requestAnimationFrame(loop);
-          setReady(true);
-        }
+        visible = e.isIntersecting;
+        play();
       },
-      { rootMargin: "80px" }
+      { rootMargin: "60px" }
     );
-    io.observe(box);
+    const ro = new ResizeObserver(resize);
+    [near, far, seen, ro].forEach((o) => o.observe(box));
 
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      scene.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
+      [near, far, seen, ro].forEach((o) => o.disconnect());
+      destroy();
     };
   }, []);
 

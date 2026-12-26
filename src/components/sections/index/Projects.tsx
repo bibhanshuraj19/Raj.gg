@@ -9,13 +9,13 @@ export default function Projects() {
       <div className="separator mb-20" />
       <h2 className="section-title">What I&apos;ve Built</h2>
       <p className="section-lead mb-6">
-        A selection of AI-powered products and tools. Each one has a small demo you can play with.
+        A selection of AI-powered products and tools. Each scene shows how it works, and you can play with it.
       </p>
 
       {PROJECTS.map((p) => (
         <article
           key={p.id}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center py-12"
+          className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-8 lg:gap-14 items-center py-16"
           style={{ borderBottom: "1px solid var(--border)" }}
         >
           <Reveal>

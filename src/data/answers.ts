@@ -15,7 +15,7 @@ export const ANSWERS: Answer[] = [
   {
     keywords: ["voice", "agent", "speech", "call", "deepgram", "barge", "interrupt"],
     text: "It's a real-time voice agent platform. Deepgram handles the speech, OpenAI writes the replies, and a FastAPI backend answers in under a second.",
-    link: { label: "Try the voice demo", href: "#voice" },
+    link: { label: "See how it works", href: "#voice" },
   },
   {
     keywords: ["build", "built", "do", "does", "project", "projects", "made", "make", "portfolio"],
