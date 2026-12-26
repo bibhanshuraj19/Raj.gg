@@ -1,5 +1,7 @@
 export interface Project {
   id: string;
+  /** Where it goes on the homepage: under Work, Projects, or Building now. */
+  kind: "work" | "project" | "next";
   title: string;
   summary: string;
   overview: string;
@@ -12,6 +14,7 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     id: "ai-evaluation-bot",
+    kind: "project",
     title: "AI-Powered Evaluation Bot",
     summary:
       "95% grading accuracy across 200+ student submissions. Automated 85% of evaluation steps, cutting grading time by 60%. Intelligent rubric matching and automated feedback generation.",
@@ -26,6 +29,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rag-chatbot",
+    kind: "project",
     title: "Multi-Document RAG Chatbot",
     summary:
       "Contextual Q&A over 500+ academic documents with 95% retrieval accuracy. 40% improvement in user satisfaction through claim validation. Vector similarity search for efficient document retrieval.",
@@ -40,6 +44,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "pcb-inspection",
+    kind: "work",
     status: "Internship at SmartLink Holdings, Goa, 2024",
     title: "PCB Inspection on a Live Camera",
     summary:
@@ -59,6 +64,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "learning-agent",
+    kind: "project",
     status: "New version in progress",
     title: "LLM-Powered Learning Agent",
     summary:
@@ -74,7 +80,8 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "youtube-research-agent",
-    status: "Building it now",
+    kind: "next",
+    status: "In progress",
     title: "YouTube Research Agent",
     summary:
       "Give it a topic and it researches the web, picks out what matters, and writes a video script you can sit down and record.",

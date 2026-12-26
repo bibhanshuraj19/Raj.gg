@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        <meta name="theme-color" content="#0a0a0a" />
+        <meta name="theme-color" content="#e4e5de" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <body>

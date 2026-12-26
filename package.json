@@ -9,8 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@fontsource-variable/familjen-grotesk": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^6.0.0",
+    "@fontsource/zen-old-mincho": "^6.0.0",
     "@headlessui/react": "^1.7.18",
     "clsx": "^2.1.1",
     "framer-motion": "^11.3.30",

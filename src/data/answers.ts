@@ -50,17 +50,17 @@ export const ANSWERS: Answer[] = [
   {
     keywords: ["work", "worked", "working", "job", "experience", "company", "intern", "internship", "makunai", "smartlink"],
     text: "Raj was AI Engineer and Lead Developer at Makunai Global from December 2025 to June 2026. Before that, he was an engineering intern at SmartLink Holdings.",
-    link: { label: "See his experience", href: "#experience" },
+    link: { label: "See his work", href: "#work" },
   },
   {
     keywords: ["study", "studies", "studied", "college", "university", "degree", "education", "bits", "pilani"],
     text: "He studies Computer Science and Information Technology at BITS Pilani.",
-    link: { label: "See his education", href: "#education" },
+    link: { label: "See his education", href: "#about" },
   },
   {
     keywords: ["skill", "skills", "stack", "tech", "language", "languages", "tools", "python", "pytorch", "use", "uses"],
     text: "Mostly Python, with PyTorch, LangChain and Hugging Face for AI, and FastAPI, Docker, PostgreSQL and Redis behind it.",
-    link: { label: "See the full stack", href: "#skills" },
+    link: { label: "See the full stack", href: "#stack" },
   },
   {
     keywords: ["contact", "email", "mail", "hire", "hiring", "reach", "touch", "message", "available"],

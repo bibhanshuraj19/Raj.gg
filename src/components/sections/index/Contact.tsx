@@ -27,13 +27,12 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="max-w-6xl w-full mx-auto px-6 sm:px-8 pt-20">
-      <div className="separator mb-20" />
-      <h2 className="section-title">Let&apos;s Build Something</h2>
-      <p className="section-lead mb-10">Have a project in mind? I&apos;m always open to discussing new opportunities.</p>
+    <section id="contact" className="wrap space">
+      <h2 className="section-title">Say hello</h2>
+      <p className="section-lead mb-12">Have a project or a role in mind? I&apos;d like to hear about it.</p>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mb-14">
-        <a href={`mailto:${EMAIL}`} className="link text-[22px] sm:text-4xl font-semibold tracking-tight" translate="no">
+        <a href={`mailto:${EMAIL}`} className="link text-[22px] sm:text-4xl font-semibold font-[family-name:var(--serif)]" translate="no">
           {EMAIL}
         </a>
         <button type="button" className="pill" onClick={copy}>

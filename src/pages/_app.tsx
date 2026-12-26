@@ -1,4 +1,8 @@
-import "@fontsource-variable/familjen-grotesk/index.css";
+import "@fontsource/zen-old-mincho/latin-600.css";
+import "@fontsource/zen-old-mincho/latin-700.css";
+import "@fontsource/zen-kaku-gothic-new/latin-400.css";
+import "@fontsource/zen-kaku-gothic-new/latin-500.css";
+import "@fontsource/zen-kaku-gothic-new/latin-700.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";

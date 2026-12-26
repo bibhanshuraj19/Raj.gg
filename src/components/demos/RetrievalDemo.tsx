@@ -115,7 +115,7 @@ export default function RetrievalDemo() {
       </div>
 
       <div className="mt-5">
-        <p className="text-lg font-semibold tracking-tight mb-2">{QUESTIONS[picked].q}</p>
+        <p className="text-xl font-semibold font-[family-name:var(--serif)] mb-2">{QUESTIONS[picked].q}</p>
         <div className="min-h-[184px] sm:min-h-[132px] text-[15px] leading-relaxed" aria-live="polite" aria-busy={phase !== "done"}>
           {phase === "search" && <p style={{ color: "var(--text-muted)" }}>Searching the documents…</p>}
           {shown.map((c, i) => {
@@ -123,8 +123,8 @@ export default function RetrievalDemo() {
             if (c.status === "removed")
               return (
                 <p key={i} className="mb-1.5" style={{ color: "var(--text-muted)" }}>
-                  <s className="decoration-[#f87171]">{c.text}</s>{" "}
-                  <span className="text-[13px] whitespace-nowrap text-[#f87171]">No source, removed</span>
+                  <s className="decoration-[var(--fault)]">{c.text}</s>{" "}
+                  <span className="text-[13px] whitespace-nowrap text-[var(--fault)]">No source, removed</span>
                 </p>
               );
             return (

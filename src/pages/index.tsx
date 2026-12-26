@@ -1,12 +1,10 @@
 import Head from "next/head";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/sections/index/Hero";
-import About from "@/components/sections/index/About";
-import Voice from "@/components/sections/index/Voice";
+import Work from "@/components/sections/index/Work";
 import Projects from "@/components/sections/index/Projects";
-import Skills from "@/components/sections/index/Skills";
-import Experience from "@/components/sections/index/Experience";
-import Education from "@/components/sections/index/Education";
+import Stack from "@/components/sections/index/Stack";
+import About from "@/components/sections/index/About";
 import Contact from "@/components/sections/index/Contact";
 import Footer from "@/components/sections/index/Footer";
 
@@ -23,12 +21,10 @@ export default function IndexPage() {
       <Navbar />
       <main id="main">
         <Hero />
-        <Voice />
+        <Work />
         <Projects />
+        <Stack />
         <About />
-        <Skills />
-        <Experience />
-        <Education />
         <Contact />
       </main>
       <Footer />

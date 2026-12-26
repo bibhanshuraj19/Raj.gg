@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -22,7 +21,8 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { BG, disposeAll, drawn, ease, fit, FONT, handle, mix, random } from "@/lib/sceneKit";
+import { BG, disposeAll, drawn, ease, fit, FONT, handle, mix, random, sheet } from "@/lib/sceneKit";
+import { glsl, INK, MOSS, SAND } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const R = 1.32;
@@ -41,16 +41,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const n = 96;
   const r = random(19);
 
-  const sheet = drawn(256, 340, (ctx) => {
-    ctx.fillStyle = "#5a5a5a";
-    ctx.fillRect(0, 0, 256, 340);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(28, 34, 128, 14);
-    for (let i = 0; i < 11; i++) ctx.fillRect(28, 74 + i * 22, 120 + ((i * 53) % 80), 7);
-  });
   const tower = new InstancedMesh(
     new PlaneGeometry(0.4, 0.53),
-    new MeshBasicMaterial({ map: sheet, side: DoubleSide, toneMapped: false }),
+    new MeshBasicMaterial({ map: sheet(), side: DoubleSide, toneMapped: false }),
     n
   );
   tower.frustumCulled = false;
@@ -71,10 +64,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
-      blending: AdditiveBlending,
       uniforms: { uA: { value: 0 } },
       vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float uA; varying vec3 vP; void main() { float d = abs(length(vP.xy) - ${R.toFixed(2)}); gl_FragColor = vec4(0.2, 0.83, 0.6, uA * (exp(-d * d * 60.0) * 0.8 + 0.07)); }`,
+      fragmentShader: `uniform float uA; varying vec3 vP; void main() { float d = abs(length(vP.xy) - ${R.toFixed(2)}); gl_FragColor = vec4(${glsl(MOSS)}, uA * (exp(-d * d * 60.0) * 0.75 + 0.08)); }`,
     })
   );
   ring.rotation.x = -Math.PI / 2;
@@ -83,18 +75,18 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   // Pages that come forward. Three is the most an answer uses.
   const glowMap = drawn(256, 256, (ctx) => {
     const g = ctx.createRadialGradient(128, 128, 20, 128, 128, 128);
-    g.addColorStop(0, "rgba(52,211,153,.75)");
-    g.addColorStop(1, "rgba(52,211,153,0)");
+    g.addColorStop(0, "rgba(31,35,31,.36)");
+    g.addColorStop(1, "rgba(31,35,31,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
   });
   const picks = Array.from({ length: 3 }, () => {
     const group = new Group();
     const glow = new Mesh(
-      new PlaneGeometry(2.5, 2.9),
-      new MeshBasicMaterial({ map: glowMap, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, toneMapped: false })
+      new PlaneGeometry(1.95, 2.35),
+      new MeshBasicMaterial({ map: glowMap, transparent: true, depthWrite: false, fog: false, toneMapped: false })
     );
-    glow.position.z = -0.03;
+    glow.position.set(0.05, -0.09, -0.03);
     const page = new Mesh(new PlaneGeometry(1.2, 1.56), new MeshBasicMaterial({ fog: false, toneMapped: false, side: DoubleSide }));
     group.add(glow, page);
     group.visible = false;
@@ -105,9 +97,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const paint = (title: string, seed: number) =>
     drawn(480, 624, (ctx) => {
       const q = random(seed + 5);
-      ctx.fillStyle = "#f1f1ef";
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, 480, 624);
-      ctx.fillStyle = "#101010";
+      ctx.fillStyle = INK;
       ctx.font = `700 47px ${FONT}`;
       ctx.textBaseline = "top";
       let line = "";
@@ -124,7 +116,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       for (let i = 0; i < 9; i++) {
         const top = 238 + i * 38;
         const hit = i === 3 || i === 4;
-        ctx.fillStyle = hit ? "#34d399" : "#b9b9b5";
+        ctx.fillStyle = hit ? "#a7bb7e" : "#c3c6bd";
         ctx.fillRect(42, hit ? top - 7 : top, 250 + q() * 146, hit ? 24 : 9);
       }
     });
@@ -143,7 +135,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       attribute vec3 seed; uniform float uT, uDown, uPx; uniform vec3 uFrom; varying float vA;
       void main() {
         float k = fract(seed.x + uT * (0.45 + seed.y * 0.3));
-        vec3 p = uFrom + vec3((seed.z - 0.5) * 0.8, 0.1 - seed.y * 0.2, 0.05);
+        vec3 p = uFrom + vec3((seed.z - 0.5) * 0.8, -0.62 - seed.y * 0.1, 0.05);
         p.x = mix(p.x, (seed.z - 0.5) * 3.2, k * k) + sin(k * 9.0 + seed.y * 6.3) * 0.08;
         p.y = mix(p.y, uDown, k * k);
         vA = sin(3.14159 * k);
@@ -151,7 +143,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uPx * (0.6 + seed.y) / -mv.z;
       }`,
-    fragmentShader: `uniform float uA; varying float vA; void main() { vec2 p = abs(gl_PointCoord - 0.5); if (p.y > 0.14) discard; gl_FragColor = vec4(0.2, 0.83, 0.6, vA * uA); }`,
+    fragmentShader: `uniform float uA; varying float vA; void main() { vec2 p = abs(gl_PointCoord - 0.5); if (p.y > 0.14) discard; gl_FragColor = vec4(${glsl(MOSS)}, vA * uA); }`,
   });
   const stream = new Points(streamGeo, streamMat);
   stream.frustumCulled = false;
@@ -163,7 +155,8 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const p = new Vector3();
   const s = new Vector3();
   const c = new Color();
-  const green = new Color(0.25, 1.9, 1.25);
+  const green = new Color("#a9bf78");
+  const sand = new Color(SAND);
   const homePos = new Vector3();
   const homeRot = new Quaternion();
   const slotPos = new Vector3();
@@ -236,8 +229,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         q.setFromEuler(e.set(x.lean, a, x.lean * 0.6));
         s.setScalar(Math.max(0.001, (1 - x.hide) * (1 + lit * 0.18)));
         tower.setMatrixAt(i, m.compose(p, q, s));
-        const base = mix(0.62, 0.2, quiet);
-        c.setRGB(base, base, base).lerp(green, Math.min(1, lit));
+        c.set("#ffffff").lerp(sand, 0.15 + quiet * 0.8).lerp(green, Math.min(1, lit));
         tower.setColorAt(i, c);
       });
       tower.instanceMatrix.needsUpdate = true;
@@ -261,7 +253,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         x.group.position.lerpVectors(homePos, slotPos, kk);
         x.group.quaternion.slerpQuaternions(homeRot, slotRot, kk);
         x.group.scale.setScalar(mix(0.33, 0.86 + x.lift * 0.05, kk) * mix(0.82, 1, wide));
-        (x.glow.material as MeshBasicMaterial).opacity = kk * (0.32 + x.lift * 0.55);
+        (x.glow.material as MeshBasicMaterial).opacity = kk * (0.55 + x.lift * 0.4);
         if (mine && phase === "answer") from = x.group.position;
       });
       if (from) streamMat.uniforms.uFrom.value.copy(from);

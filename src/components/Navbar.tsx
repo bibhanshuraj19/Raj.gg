@@ -3,11 +3,10 @@ import { motion, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
 
 const LINKS = [
-  { label: "Voice", id: "voice" },
+  { label: "Work", id: "work" },
   { label: "Projects", id: "projects" },
+  { label: "Tools", id: "stack" },
   { label: "About", id: "about" },
-  { label: "Skills", id: "skills" },
-  { label: "Experience", id: "experience" },
   { label: "Contact", id: "contact" },
 ];
 
@@ -61,15 +60,15 @@ export default function Navbar() {
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 border-b transition-colors duration-300 ${
-        scrolled || open ? "bg-[#0a0a0a] border-[var(--border)]" : "border-transparent"
+        scrolled || open ? "bg-[var(--bg)] border-[var(--border)]" : "border-transparent"
       }`}
     >
       <a href="#main" className="skip-link">
         Skip to content
       </a>
       <nav aria-label="Main" className="max-w-6xl w-full mx-auto flex h-16 px-6 sm:px-8 items-center justify-between">
-        <a href="#top" className="font-semibold text-lg py-2" translate="no">
-          raj.gg
+        <a href="#top" className="seal" translate="no" aria-label="Raj, back to top">
+          Raj
         </a>
 
         <div className="hidden md:flex items-center gap-1">
@@ -101,13 +100,13 @@ export default function Navbar() {
       <motion.div
         aria-hidden
         className="absolute bottom-0 inset-x-0 h-px origin-left"
-        style={{ scaleX: scrollYProgress, background: "var(--accent)" }}
+        style={{ scaleX: scrollYProgress, background: "var(--text-primary)" }}
       />
 
       {open && (
-        <div className="md:hidden absolute top-full inset-x-0 px-6 pb-6 pt-2 bg-[#0a0a0a] border-b border-[var(--border)] flex flex-col">
+        <div className="md:hidden absolute top-full inset-x-0 px-6 pb-6 pt-2 bg-[var(--bg)] border-b border-[var(--border)] flex flex-col">
           {LINKS.map((l) => (
-            <a key={l.id} href={`#${l.id}`} onClick={() => setOpen(false)} className="py-3 text-2xl font-medium">
+            <a key={l.id} href={`#${l.id}`} onClick={() => setOpen(false)} className="py-3 text-3xl font-semibold font-[family-name:var(--serif)]">
               {l.label}
             </a>
           ))}

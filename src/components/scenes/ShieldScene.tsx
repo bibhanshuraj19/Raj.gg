@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -24,7 +23,8 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { BG, disposeAll, drawn, ease, fit, GREEN, handle, mix, random, RED } from "@/lib/sceneKit";
+import { BG, disposeAll, drawn, ease, fit, handle, mix, random, sheet } from "@/lib/sceneKit";
+import { glsl, INK, MOSS, SHU, STONE } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const DOME = 1.62;
@@ -73,7 +73,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const shieldUniforms = {
     uHit: { value: new Vector3(-1, 0, 0) },
     uAge: { value: 9 },
-    uC: { value: new Color(GREEN).toArray() },
+    uC: { value: new Color(MOSS).toArray() },
     uT: { value: 0 },
     uBlock: { value: 0 },
   };
@@ -92,16 +92,15 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
     new ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
       uniforms: shieldUniforms,
       vertexShader: shieldVert,
       fragmentShader: `${rippleGlsl}
         void main() {
           float facing = abs(dot(normalize(vN), normalize(vV)));
           float r = ripple();
-          float idle = 0.10 + 0.05 * sin(uT * 1.3 + vP.y * 3.0) + pow(1.0 - facing, 2.0) * 0.38;
+          float idle = 0.22 + 0.06 * sin(uT * 1.3 + vP.y * 3.0) + pow(1.0 - facing, 2.0) * 0.5;
           float front = dot(normalize(vN), normalize(vV)) > 0.0 ? 1.0 : 0.4;
-          gl_FragColor = vec4(mix(vec3(0.62, 0.72, 0.68), uC, clamp(r * 2.0, 0.0, 1.0)), clamp((idle + r * 1.5) * front, 0.0, 1.0));
+          gl_FragColor = vec4(mix(${glsl(STONE)}, uC, clamp(r * 2.0, 0.0, 1.0)), clamp((idle + r * 1.5) * front, 0.0, 1.0));
         }`,
     })
   );
@@ -110,14 +109,13 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
     new ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
       uniforms: shieldUniforms,
       vertexShader: shieldVert,
       fragmentShader: `${rippleGlsl}
         void main() {
           float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 3.0);
           float r = ripple();
-          gl_FragColor = vec4(mix(vec3(0.30, 0.55, 0.46), uC, clamp(r, 0.0, 1.0)), rim * 0.35 + r * 0.30);
+          gl_FragColor = vec4(mix(${glsl(STONE)}, uC, clamp(r, 0.0, 1.0)), rim * 0.22 + r * 0.26);
         }`,
     })
   );
@@ -144,13 +142,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
     new MeshBasicMaterial({
       side: DoubleSide,
       toneMapped: false,
-      map: drawn(128, 168, (ctx) => {
-        ctx.fillStyle = "#666";
-        ctx.fillRect(0, 0, 128, 168);
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(16, 18, 62, 9);
-        for (let i = 0; i < 7; i++) ctx.fillRect(16, 42 + i * 16, 60 + ((i * 29) % 36), 5);
-      }),
+      map: sheet(),
     }),
     N
   );
@@ -161,7 +153,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const beams = Array.from({ length: 4 }, () => {
     const beam = new Mesh(
       new CylinderGeometry(0.008, 0.008, 1, 8),
-      new MeshBasicMaterial({ color: GREEN, transparent: true, depthWrite: false, toneMapped: false })
+      new MeshBasicMaterial({ color: MOSS, transparent: true, depthWrite: false, toneMapped: false })
     );
     dome.add(beam);
     return beam;
@@ -169,17 +161,16 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
 
   // The question itself: a bright core, a halo and a trail.
   const ball = new Group();
-  const coreMat = new MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
+  const coreMat = new MeshBasicMaterial({ color: INK, toneMapped: false });
   ball.add(new Mesh(new SphereGeometry(0.095, 32, 24), coreMat));
   const haloMat = new MeshBasicMaterial({
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
     toneMapped: false,
     map: drawn(128, 128, (ctx) => {
       const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-      g.addColorStop(0, "rgba(255,255,255,.9)");
-      g.addColorStop(0.35, "rgba(255,255,255,.25)");
+      g.addColorStop(0, "rgba(255,255,255,.4)");
+      g.addColorStop(0.35, "rgba(255,255,255,.14)");
       g.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 128, 128);
@@ -197,17 +188,18 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const trailMat = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
     uniforms: { uPx: { value: 1 }, uC: { value: [1, 1, 1] } },
     vertexShader: `attribute float k; uniform float uPx; varying float vK; void main() { vK = k; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPx * (0.25 + k) / -mv.z; }`,
-    fragmentShader: `uniform vec3 uC; varying float vK; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uC, smoothstep(0.5, 0.0, d) * vK * vK * 0.55); }`,
+    fragmentShader: `uniform vec3 uC; varying float vK; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uC, smoothstep(0.5, 0.0, d) * vK * vK * 0.75); }`,
   });
   const trail = new Points(trailGeo, trailMat);
   trail.frustumCulled = false;
   rig.add(trail);
 
-  const COLORS = { ask: new Color("#ffffff"), gate: new Color("#ffffff"), passed: new Color(GREEN), blocked: new Color(RED) };
-  const tint = new Color("#ffffff");
+  const COLORS = { ask: new Color(INK), gate: new Color(INK), passed: new Color(MOSS), blocked: new Color(SHU) };
+  const tint = new Color(INK);
+  const white = new Color("#ffffff");
+  const sand = new Color(BG);
   const m = new Matrix4();
   const q = new Quaternion();
   const s = new Vector3();
@@ -216,7 +208,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const local = new Vector3();
   const up = new Vector3(0, 1, 0);
   const paint = new Color();
-  const lit = new Color(0.32, 1.55, 1.1);
+  const lit = new Color("#a9bf78");
   let last = "";
   let clock = 0;
   let age = 9;
@@ -274,7 +266,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       }
       ball.position.set(pos.x, pos.y + float, pos.z);
       tint.lerp(COLORS[phase], still ? 1 : Math.min(1, dt * 9));
-      coreMat.color.copy(tint).lerp(COLORS.ask, 0.55);
+      coreMat.color.copy(tint);
       haloMat.color.copy(tint);
       const pop = 1 + Math.exp(-age * 5) * 0.9;
       ball.scale.setScalar((phase === "ask" ? ease(clock / 0.3) : 1) * pop + 0.001);
@@ -284,7 +276,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       }
       trailPos.set(ball.position.toArray(), 0);
       trailGeo.attributes.position.needsUpdate = true;
-      trailMat.uniforms.uC.value = tint.toArray();
+      trailMat.uniforms.uC.value = [tint.r, tint.g, tint.b].map((v) => Math.sqrt(v));
 
       linked += ((phase === "passed" && clock > 0.55 ? 1 : 0) - linked) * (still ? 1 : Math.min(1, dt * 4));
       papers.forEach((x, i) => {
@@ -295,8 +287,8 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         q.setFromEuler(x.rot);
         s.setScalar(1 + x.glow * 0.5);
         sheets.setMatrixAt(i, m.compose(x.world, q, s));
-        const base = mix(0.42, 0.2, linked) * mix(0.55, 1, (x.at.z + 1.2) / 2.4);
-        sheets.setColorAt(i, paint.setRGB(base, base, base).lerp(lit, x.glow));
+        const far = 1 - (x.at.z + 1.2) / 2.4;
+        sheets.setColorAt(i, paint.copy(white).lerp(sand, Math.min(0.8, far * 0.4 + linked * 0.3)).lerp(lit, x.glow));
       });
       sheets.instanceMatrix.needsUpdate = true;
       if (sheets.instanceColor) sheets.instanceColor.needsUpdate = true;

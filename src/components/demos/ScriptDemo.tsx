@@ -94,7 +94,7 @@ export default function ScriptDemo() {
         <ScriptScene phase={phase} filled={lines.length} id={asked} labels={PARTS} />
       </div>
 
-      <p className="text-lg font-semibold tracking-tight mt-5 mb-3">{TOPICS[n].topic}</p>
+      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-5 mb-3">{TOPICS[n].topic}</p>
       <dl className="min-h-[250px] sm:min-h-[168px] text-[15px] leading-relaxed" aria-live="polite" aria-busy={phase !== "done"}>
         {phase === "search" && <p style={{ color: "var(--text-muted)" }}>Reading the web…</p>}
         {lines.map((line, i) => (

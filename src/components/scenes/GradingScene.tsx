@@ -13,16 +13,19 @@ import {
   NeutralToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
-  PointLight,
+  PCFShadowMap,
   QuadraticBezierCurve3,
   Scene,
   ShaderMaterial,
+  ShadowMaterial,
+  SpotLight,
   TubeGeometry,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { BG, clamp, disposeAll, drawn, ease, fit, FONT, GREEN, handle, RED, studio } from "@/lib/sceneKit";
+import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, studio } from "@/lib/sceneKit";
+import { INK, MOSS, SHU } from "@/lib/palette";
 import { NUMS, Run, runs } from "@/data/twoSum";
 import { Scene3D, useScene } from "@/lib/useScene";
 
@@ -35,13 +38,22 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   renderer.toneMapping = NeutralToneMapping;
   const scene = new Scene();
   scene.background = new Color(BG);
-  const endStudio = studio(renderer, scene, 0.5);
+  const endStudio = studio(renderer, scene, 0.75);
   const camera = new PerspectiveCamera(32, 1, 0.1, 50);
   const rig = new Group();
   scene.add(rig);
-  const key = new PointLight("#ffffff", 26, 20);
-  key.position.set(-3, 5, 4);
-  scene.add(key);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  const key = new SpotLight("#fff8ec", 90, 24, 0.6, 0.6);
+  key.position.set(-3.6, 6, 3.6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 6;
+  key.shadow.bias = -0.0005;
+  scene.add(key, key.target);
+  const floor = new Mesh(new PlaneGeometry(16, 10).rotateX(-Math.PI / 2), new ShadowMaterial({ color: "#2a2f29", opacity: 0.26 }));
+  floor.receiveShadow = true;
+  rig.add(floor);
   const grip = handle(renderer.domElement);
 
   const label = (text: string, color: string) =>
@@ -61,7 +73,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const towers = NUMS.map((n, i) => {
     const h = heightOf(n);
     const mat = new MeshPhysicalMaterial({
-      color: "#2a2a2a",
+      color: "#2c302c",
       roughness: 0.32,
       clearcoat: 0.7,
       clearcoatRoughness: 0.25,
@@ -69,6 +81,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
     });
     const tower = new Mesh(new RoundedBoxGeometry(0.44, h, 0.44, 4, 0.05), mat);
     tower.position.set(xOf(i), h / 2, 0);
+    tower.castShadow = true;
     const face = new Mesh(new PlaneGeometry(0.36, 0.36), label(String(n), "#f2f2f2"));
     face.position.set(0, h / 2 - 0.24, 0.225);
     tower.add(face);
@@ -83,12 +96,12 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   shelf.add(
     new Mesh(
       glassGeo,
-      new MeshPhysicalMaterial({ color: "#9ff5d3", transparent: true, opacity: 0.07, roughness: 0.1, side: DoubleSide, depthWrite: false })
+      new MeshPhysicalMaterial({ color: "#ffffff", transparent: true, opacity: 0.28, roughness: 0.1, side: DoubleSide, depthWrite: false })
     ),
-    new LineSegments(new EdgesGeometry(glassGeo), new LineBasicMaterial({ color: "#5f7a70", transparent: true, opacity: 0.8 }))
+    new LineSegments(new EdgesGeometry(glassGeo), new LineBasicMaterial({ color: "#7b8078", transparent: true, opacity: 0.9 }))
   );
   const tokens = NUMS.map((n) => {
-    const mat = new MeshPhysicalMaterial({ color: "#262626", roughness: 0.35, clearcoat: 0.6, emissive: "#000000" });
+    const mat = new MeshPhysicalMaterial({ color: "#2c302c", roughness: 0.35, clearcoat: 0.6, emissive: "#000000" });
     const token = new Mesh(new RoundedBoxGeometry(0.34, 0.34, 0.3, 3, 0.05), mat);
     const face = new Mesh(new PlaneGeometry(0.28, 0.28), label(String(n), "#f2f2f2"));
     face.position.z = 0.156;
@@ -111,7 +124,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
           if (vUv.x > uP) discard;
           float head = exp(-pow((uP - vUv.x) * 9.0, 2.0)) * (1.0 - step(0.999, uP));
           float run = pow(0.5 + 0.5 * sin((vUv.x - uT * 0.5) * 12.566), 8.0) * 0.5;
-          gl_FragColor = vec4(mix(uC, vec3(1.0), head * 0.8), clamp(uA * (0.75 + run) + head, 0.0, 1.0));
+          gl_FragColor = vec4(mix(uC, vec3(0.08), head * 0.6), clamp(uA * (0.75 + run) + head, 0.0, 1.0));
         }`,
     });
   const arcs = Object.fromEntries(
@@ -133,7 +146,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
           mid.y += 0.25;
           mid.z += s.bad ? 1.5 : 0.75;
         }
-        const mat = arcMaterial(s.bad ? RED : s.hit ? GREEN : "#d8d8d8");
+        const mat = arcMaterial(s.bad ? SHU : s.hit ? MOSS : INK);
         const mesh = new Mesh(new TubeGeometry(new QuadraticBezierCurve3(from, mid, to), 48, s.hit || s.bad ? 0.026 : 0.011, 8), mat);
         mesh.renderOrder = s.hit || s.bad ? 3 : 2;
         group.add(mesh);
@@ -144,7 +157,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
     })
   ) as Record<Run, { group: Group; list: { mat: ShaderMaterial; step: (typeof runs)[Run]["steps"][number] }[] }>;
 
-  const GLOW = { off: new Color("#000000"), on: new Color("#3a3a3a"), hit: new Color("#0f7a55"), bad: new Color("#8f2323") };
+  const GLOW = { off: new Color("#000000"), on: new Color("#4a4f49"), hit: new Color("#4f6b2c"), bad: new Color("#a5321b") };
   let clock = 0;
   let playing = -1;
   let shelfIn = 0;

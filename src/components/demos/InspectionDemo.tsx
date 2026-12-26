@@ -27,14 +27,14 @@ export default function InspectionDemo() {
     if (v.phase === "scan") setWaiting(false);
   }, []);
 
-  const color = verdict.phase === "fail" ? "#f87171" : verdict.phase === "pass" ? "var(--accent)" : "var(--text-muted)";
+  const color = verdict.phase === "fail" ? "var(--fault)" : verdict.phase === "pass" ? "var(--accent)" : "var(--text-muted)";
 
   return (
     <div>
       <div role="img" aria-label="Circuit boards move along a belt under a camera, which outlines each part and marks faults in red" className="scene-box scene-line">
         <InspectionScene request={request} onVerdict={onVerdict} />
       </div>
-      <p className="text-lg font-semibold tracking-tight mt-4 transition-colors duration-200" style={{ color }}>
+      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-4 transition-colors duration-200" style={{ color }}>
         {verdict.phase === "scan" ? "Scanning…" : verdict.phase === "pass" ? "Passed" : "Fault found"}
       </p>
       <p className="text-[15px] leading-relaxed mt-1 min-h-[3.25em] sm:min-h-[1.7em]">

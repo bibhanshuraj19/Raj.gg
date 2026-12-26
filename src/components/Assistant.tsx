@@ -1,11 +1,11 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import dynamic from "next/dynamic";
-import type { OrbState } from "@/components/demos/VoiceOrb";
+import type { VoiceState } from "@/components/scenes/SandGarden";
 import { Answer, findAnswer, SUGGESTIONS } from "@/data/answers";
 import { createRecognizer, Recognizer, speak, stopSpeaking } from "@/lib/speech";
 
-const VoiceOrb3D = dynamic(() => import("@/components/scenes/VoiceOrb3D"), { ssr: false });
+const SandGarden = dynamic(() => import("@/components/scenes/SandGarden"), { ssr: false });
 
 const MIC_ERRORS: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it in your browser, or type your question.",
@@ -14,7 +14,7 @@ const MIC_ERRORS: Record<string, string> = {
 
 /** Ask about Raj by voice or text. Answers come from src/data/answers.ts. */
 export default function Assistant() {
-  const [state, setState] = useState<OrbState>("idle");
+  const [state, setState] = useState<VoiceState>("idle");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [shown, setShown] = useState("");
@@ -122,12 +122,12 @@ export default function Assistant() {
   const finished = !busy && answer !== null;
 
   return (
-    <div className="w-full max-w-[440px] mx-auto md:mr-0">
-      <div className="orb-stage">
-        <VoiceOrb3D state={state} />
+    <>
+      <div role="img" aria-label="A garden of raked sand around three stones. The rings ripple when the assistant speaks" className="hero-garden">
+        <SandGarden state={state} />
       </div>
-
-      <div className="min-h-[136px] sm:min-h-[164px] mt-1 sm:mt-3 text-[15px] leading-relaxed">
+      <div className="hero-ask">
+      <div className="min-h-[136px] text-[15px] leading-relaxed">
         {question && <p style={{ color: "var(--text-muted)" }}>{question}</p>}
         {state === "listening" && !question && <p style={{ color: "var(--accent)" }}>Listening…</p>}
         <p aria-hidden={!finished}>{shown}</p>
@@ -164,7 +164,7 @@ export default function Assistant() {
           aria-label="Ask about Raj’s work"
           autoComplete="off"
           enterKeyHint="send"
-          className="min-w-0 flex-1 bg-transparent px-4 h-12 text-base outline-none placeholder:text-[var(--text-muted)]"
+          className="min-w-0 flex-1 bg-transparent pr-3 h-12 text-base outline-none placeholder:text-[var(--text-muted)]"
         />
         <button
           type="button"
@@ -197,6 +197,7 @@ export default function Assistant() {
           Voice input uses your browser’s speech service.
         </p>
       )}
-    </div>
+      </div>
+    </>
   );
 }
