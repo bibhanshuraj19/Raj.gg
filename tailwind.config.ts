@@ -8,22 +8,22 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["'Familjen Grotesk Variable'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        display: ["'Familjen Grotesk Variable'", "sans-serif"],
-        label: ["'Familjen Grotesk Variable'", "sans-serif"],
+        sans: ["'Zen Kaku Gothic New'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ["'Zen Kaku Gothic New'", "sans-serif"],
+        label: ["'Zen Kaku Gothic New'", "sans-serif"],
         mono: ["'JetBrains Mono Variable'", "Menlo", "monospace"],
       },
       colors: {
         surface: {
-          DEFAULT: "#060606",
-          container: "#111111",
-          "container-low": "#0c0c0c",
-          "container-high": "#161616",
-          "container-highest": "#1c1c1c",
+          DEFAULT: "#e4e5de",
+          container: "#ecede7",
+          "container-low": "#e4e5de",
+          "container-high": "#ecede7",
+          "container-highest": "#ced0c6",
         },
-        "on-surface": { DEFAULT: "#f0f0f0", variant: "#999999" },
-        "outline-variant": "#2a2a2a",
-        emerald: { DEFAULT: "#34d399", dim: "rgba(52,211,153,0.15)" },
+        "on-surface": { DEFAULT: "#1f231f", variant: "#5f665e" },
+        "outline-variant": "#a9ada2",
+        emerald: { DEFAULT: "#4d6135", dim: "rgba(77,97,53,0.15)" },
       },
       transitionTimingFunction: {
         smooth: "cubic-bezier(0.16, 1, 0.3, 1)",

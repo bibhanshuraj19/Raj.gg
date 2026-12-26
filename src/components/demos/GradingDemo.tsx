@@ -72,12 +72,12 @@ export default function GradingDemo() {
       <div role="img" aria-label={`Eight towers for the numbers ${NUMS.join(", ")}. Arcs show each ${unit} the code makes`} className="scene-box">
         <GradingScene run={s.run} id={id} onCount={onCount} />
       </div>
-      <p className="text-center text-sm text-[var(--text-muted)] -mt-2 mb-6">
+      <p className="text-center text-sm text-[var(--text-muted)] mt-1 mb-6">
         Which two add up to {TARGET}?{" "}
         <span className="tabular-nums text-[var(--text-primary)]">
           {count} {count === 1 ? unit : `${unit}s`}
         </span>
-        {done && (s.run === "bug" ? <span className="text-[#f87171]">, wrong answer</span> : <span className="text-[var(--accent)]">, found it</span>)}
+        {done && (s.run === "bug" ? <span className="text-[var(--fault)]">, wrong answer</span> : <span className="text-[var(--accent)]">, found it</span>)}
       </p>
 
       <div className="flex flex-wrap gap-2 mb-5">
@@ -103,7 +103,7 @@ export default function GradingDemo() {
               <dd className="h-[3px] rounded-full" style={{ background: "var(--border-hover)" }} aria-hidden>
                 <motion.div
                   className="h-full rounded-full origin-left"
-                  style={{ background: score < 7 ? "#fbbf24" : "var(--accent)" }}
+                  style={{ background: score < 7 ? "#a87a1f" : "var(--accent)" }}
                   initial={false}
                   animate={{ scaleX: done ? score / 10 : 0 }}
                   transition={{ duration: done ? 0.7 : 0.2, delay: done ? i * 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}

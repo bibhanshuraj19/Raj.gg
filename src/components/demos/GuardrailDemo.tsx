@@ -82,11 +82,11 @@ export default function GuardrailDemo() {
       <div role="img" aria-label="A question flies at a shield around the research papers" className="scene-box">
         <ShieldScene phase={phase} n={n} id={asked} />
       </div>
-      <p className="text-center text-sm -mt-2 transition-colors duration-300" style={{ color: blocked ? "#f87171" : phase === "passed" ? "var(--accent)" : "var(--text-muted)" }}>
+      <p className="text-center text-sm mt-1 transition-colors duration-300" style={{ color: blocked ? "var(--fault)" : phase === "passed" ? "var(--accent)" : "var(--text-muted)" }}>
         {blocked ? "Off topic, so the guardrail stops it" : phase === "passed" ? "On topic, so it reaches the papers" : "Checking the question…"}
       </p>
 
-      <p className="text-lg font-semibold tracking-tight mt-6">{ITEMS[n].q}</p>
+      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-6">{ITEMS[n].q}</p>
       <p className="text-[15px] leading-relaxed mt-2 min-h-[100px] sm:min-h-[52px] text-[var(--text-secondary)]" aria-live="polite" aria-busy={!done}>
         {text}
       </p>
@@ -102,7 +102,7 @@ export default function GuardrailDemo() {
                     key={i}
                     className="h-3 flex-1 rounded-[1px]"
                     initial={false}
-                    animate={{ backgroundColor: done && i < score ? "#34d399" : "#2e2e2e" }}
+                    animate={{ backgroundColor: done && i < score ? "#4d6135" : "#c8cabf" }}
                     transition={{ duration: 0.15, delay: done ? i * 0.05 : 0 }}
                   />
                 ))}

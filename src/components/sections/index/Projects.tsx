@@ -1,41 +1,53 @@
 import Link from "next/link";
 import ProjectDemo from "@/components/ProjectDemo";
-import Reveal from "@/components/Reveal";
-import { PROJECTS } from "@/data/projects";
+import { Project, PROJECTS } from "@/data/projects";
+
+function Item({ p, flip }: { p: Project; flip: boolean }) {
+  return (
+    <article className="grid lg:grid-cols-12 gap-x-14 gap-y-10 items-center">
+      <div className={`lg:col-span-5 ${flip ? "lg:order-2" : ""}`}>
+        <h3 className="item-title">{p.title}</h3>
+        {p.status && <p className="note mt-2">{p.status}</p>}
+        <p className="body-text mt-5">{p.summary}</p>
+        {p.technologies.length > 0 && (
+          <p className="text-[15px] mt-4 text-[var(--text-muted)]" translate="no">
+            {p.technologies.join(", ")}
+          </p>
+        )}
+        <Link href={`/projects/${p.id}`} className="link inline-block mt-5 py-1">
+          How it works<span className="sr-only">: {p.title}</span>
+        </Link>
+      </div>
+      <div className="lg:col-span-7 min-w-0">
+        <ProjectDemo id={p.id} />
+      </div>
+    </article>
+  );
+}
+
+const of = (kind: Project["kind"]) => PROJECTS.filter((p) => p.kind === kind);
 
 export default function Projects() {
   return (
-    <section id="projects" className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-20">
-      <div className="separator mb-20" />
-      <h2 className="section-title">What I&apos;ve Built</h2>
-      <p className="section-lead mb-6">
-        A selection of AI-powered products and tools. Each scene shows how it works, and you can play with it.
-      </p>
+    <>
+      <section id="projects" className="wrap space">
+        <h2 className="section-title">Projects</h2>
+        <p className="section-lead">Each scene shows how a project works, and you can play with it.</p>
+        <div className="mt-16 lg:mt-24 space-y-28 lg:space-y-44">
+          {of("project").map((p, i) => (
+            <Item key={p.id} p={p} flip={i % 2 === 1} />
+          ))}
+        </div>
+      </section>
 
-      {PROJECTS.map((p) => (
-        <article
-          key={p.id}
-          className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-8 lg:gap-14 items-center py-16"
-          style={{ borderBottom: "1px solid var(--border)" }}
-        >
-          <Reveal>
-            <h3 className="text-2xl font-semibold tracking-tight mb-3">{p.title}</h3>
-            {p.status && <p className="text-[15px] text-[var(--accent)] -mt-1 mb-3">{p.status}</p>}
-            <p className="body-text mb-4">{p.summary}</p>
-            {p.technologies.length > 0 && (
-              <p className="text-sm mb-5" style={{ color: "var(--text-muted)" }} translate="no">
-                {p.technologies.join(", ")}
-              </p>
-            )}
-            <Link href={`/projects/${p.id}`} className="link inline-block py-1">
-              How it works<span className="sr-only">: {p.title}</span>
-            </Link>
-          </Reveal>
-          <div className="min-w-0">
-            <ProjectDemo id={p.id} />
-          </div>
-        </article>
-      ))}
-    </section>
+      <section id="next" className="wrap space">
+        <h2 className="section-title">Building now</h2>
+        <div className="mt-16 lg:mt-20">
+          {of("next").map((p) => (
+            <Item key={p.id} p={p} flip={false} />
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

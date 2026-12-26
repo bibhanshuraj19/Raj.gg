@@ -14,10 +14,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 
 /* Small pieces the project scenes share. */
 
-export const BG = "#0a0a0a";
-export const GREEN = "#34d399";
-export const RED = "#f87171";
-export const FONT = '"Familjen Grotesk Variable", sans-serif';
+export { SAND as BG } from "@/lib/palette";
+export const FONT = '"Zen Kaku Gothic New", sans-serif';
 
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -60,9 +58,23 @@ export function drawn(w: number, h: number, draw: (ctx: CanvasRenderingContext2D
     texture.needsUpdate = true;
   };
   paint();
-  document.fonts?.load(`600 40px ${FONT}`).then(paint, () => {});
+  document.fonts?.load(`700 40px ${FONT}`).then(paint, () => {});
   return texture;
 }
+
+/** A small sheet of paper with lines of text, for piles and spirals of documents. */
+export const sheet = () =>
+  drawn(256, 340, (ctx) => {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 256, 340);
+    ctx.strokeStyle = "#b4b8ad";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(2, 2, 252, 336);
+    ctx.fillStyle = "#4f554e";
+    ctx.fillRect(28, 34, 128, 14);
+    ctx.fillStyle = "#a3a89d";
+    for (let i = 0; i < 11; i++) ctx.fillRect(28, 74 + i * 22, 120 + ((i * 53) % 80), 7);
+  });
 
 /** Turns a group with the pointer, and lets the reader drag to spin it. */
 export function handle(canvas: HTMLCanvasElement, reach = 0.25) {

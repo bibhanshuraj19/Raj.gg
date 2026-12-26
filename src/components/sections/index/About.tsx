@@ -1,58 +1,37 @@
-import Reveal from "@/components/Reveal";
+const COURSES = [
+  "Artificial Intelligence",
+  "Machine Learning",
+  "Operating Systems",
+  "Computer Architecture",
+  "Data Structures and Algorithms",
+  "Database Systems",
+];
 
 export default function About() {
   return (
-    <section id="about" className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-20">
-      <div className="separator mb-20" />
-
-      <h2 className="section-title">
-        Building AI That Ships
-      </h2>
-      <p className="section-lead mb-12">
-        Not just research — production systems that scale.
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-12">
-        <Reveal className="md:col-span-3 space-y-5">
-          <p
-            className="text-[15px] leading-[1.75]"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            I&apos;m Bibhanshu Raj, an AI engineer currently at Makunai Global.
-            I specialize in building end-to-end machine learning systems — from
-            training custom models to deploying them at scale.
-          </p>
-          <p
-            className="text-[15px] leading-[1.75]"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            My work spans voice agents, RAG pipelines, and production ML
-            infrastructure. I believe the best AI isn&apos;t the most complex —
-            it&apos;s the one that reliably ships value to users.
-          </p>
-          <p
-            className="text-[15px] leading-[1.75]"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            When I&apos;m not building voice agent systems or optimizing inference
-            pipelines, you&apos;ll find me exploring new ML research and contributing
-            to practical AI engineering.
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.1} className="md:col-span-2 flex items-start justify-center">
-          <div className="w-full max-w-[220px] aspect-square rounded-2xl overflow-hidden border border-[var(--border)]">
-            <img
-              src="/me.png"
-              width={220}
-              height={220}
-              loading="lazy"
-              alt="Bibhanshu Raj"
-              className="w-full h-full object-cover"
-              draggable={false}
-            />
+    <section id="about" className="wrap space">
+      <div className="grid lg:grid-cols-12 gap-x-14 gap-y-12">
+        <div className="lg:col-span-7">
+          <h2 className="section-title">About</h2>
+          <div className="mt-10 space-y-5 body-text sm:text-lg">
+            <p>
+              I&apos;m Bibhanshu Raj, an AI engineer. I build machine learning systems from start to finish, from training
+              custom models to running them at scale.
+            </p>
+            <p>
+              I work on voice agents, RAG pipelines and the infrastructure behind them. I believe the best AI isn&apos;t the
+              most complex. It&apos;s the one that reliably helps the people who use it.
+            </p>
+            <p>When I&apos;m not building, I&apos;m reading new machine learning research and trying it out.</p>
           </div>
-        </Reveal>
+        </div>
+        <div className="lg:col-span-5 lg:pt-6">
+          <img src="/me.png" alt="Bibhanshu Raj" width={150} height={150} loading="lazy" draggable={false} className="w-[150px] h-[150px] grayscale mb-10" />
+          <h3 className="text-2xl">BITS Pilani</h3>
+          <p className="mt-1">B.Sc. Computer Science and Information Technology</p>
+          <p className="text-[var(--text-muted)]">Aug 2022 to present</p>
+          <p className="mt-4 text-[var(--text-secondary)] leading-relaxed">{COURSES.join(", ")}</p>
+        </div>
       </div>
     </section>
   );

@@ -29,7 +29,8 @@ import {
   WebGLRenderer,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { BG, clamp, disposeAll, drawn, ease, fit, FONT, GREEN, handle, mix, random, RED, studio } from "@/lib/sceneKit";
+import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix, random, studio } from "@/lib/sceneKit";
+import { MOSS, SHU } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 export type Fault = "none" | "missing" | "bridge" | "shifted";
@@ -190,9 +191,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
 
   // The belt.
   const beltMap: CanvasTexture = drawn(128, 64, (ctx) => {
-    ctx.fillStyle = "#191919";
+    ctx.fillStyle = "#a4a89f";
     ctx.fillRect(0, 0, 128, 64);
-    ctx.fillStyle = "#242424";
+    ctx.fillStyle = "#969a91";
     ctx.fillRect(0, 0, 10, 64);
   });
   beltMap.wrapS = RepeatWrapping;
@@ -227,8 +228,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
-    blending: AdditiveBlending,
-    uniforms: { uC: { value: new Color("#cffff0").toArray() }, uA: { value: 0.1 } },
+    uniforms: { uC: { value: new Color("#ffffff").toArray() }, uA: { value: 0.1 } },
     vertexShader: `varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform vec3 uC; uniform float uA; varying float vY; void main() { gl_FragColor = vec4(uC, uA * (0.25 + 0.75 * vY * vY)); }`,
   });
@@ -236,7 +236,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   const cone = new Mesh(new CylinderGeometry(0.16, 1, 1.5, 4, 1, true).rotateY(Math.PI / 4), coneMat);
   cone.scale.set(1.12, 1, 0.8);
   cone.position.y = 0.8;
-  const lampMat = new MeshBasicMaterial({ color: "#555", toneMapped: false });
+  const lampMat = new MeshBasicMaterial({ color: "#a9ada2", toneMapped: false });
   const lamp = new Mesh(new CylinderGeometry(0.05, 0.05, 0.16, 20), lampMat);
   lamp.position.set(0, 2.14, -0.98);
   gantry.add(post, arm, body, lens, ring, cone, lamp);
@@ -253,7 +253,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   const fill = new PointLight("#ffffff", 11, 12);
   fill.position.set(2.6, 2.4, 2.6);
   scene.add(fill);
-  const signal = new PointLight(GREEN, 0, 3.2);
+  const signal = new PointLight(MOSS, 0, 3.2);
   signal.position.set(STATION, 0.9, 0.3);
   rig.add(signal);
 
@@ -334,15 +334,15 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   const partOf = (id: string) => PARTS.find((p) => p.id === id)!;
 
   // Detection boxes.
-  const okMat = () => new MeshBasicMaterial({ color: GREEN, transparent: true, depthTest: false, toneMapped: false });
-  const badMat = () => new MeshBasicMaterial({ color: RED, transparent: true, depthTest: false, toneMapped: false });
+  const okMat = () => new MeshBasicMaterial({ color: "#f2f6d9", transparent: true, depthTest: false, toneMapped: false });
+  const badMat = () => new MeshBasicMaterial({ color: "#ff5533", transparent: true, depthTest: false, toneMapped: false });
   const boxGeo = PARTS.map((p) => outline(p.w + 0.05, p.d + 0.05, 0.011));
   const badGeo = PARTS.map((p) => outline(p.w + 0.09, p.d + 0.09, 0.024));
   const tags = Object.fromEntries(
     (["missing", "bridge", "shifted"] as Fault[]).map((f) => [
       f,
       drawn(384, 72, (ctx) => {
-        ctx.fillStyle = RED;
+        ctx.fillStyle = "#ff5533";
         ctx.font = `700 46px ${FONT}`;
         const w = ctx.measureText(FAULTS[f]).width + 34;
         ctx.fillRect(0, 0, w, 72);
@@ -553,11 +553,11 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
       const judged = mode === "scan" && sweep >= 1;
       const bad = now.fault !== "none";
       if (mode === "scan") tell(judged ? (bad ? "fail" : "pass") : "scan", judged ? now.fault : "none");
-      const tint = judged ? (bad ? RED : GREEN) : "#4a4f4d";
+      const tint = judged ? (bad ? SHU : MOSS) : "#a9ada2";
       lampMat.color.set(tint);
-      signal.color.set(bad ? RED : GREEN);
+      signal.color.set(bad ? SHU : MOSS);
       signal.intensity += ((judged ? (bad ? 2 : 1.2) : 0) - signal.intensity) * Math.min(1, dt * 8);
-      coneMat.uniforms.uA.value = mode === "scan" ? 0.13 : 0.06;
+      coneMat.uniforms.uA.value = mode === "scan" ? 0.42 : 0.2;
 
       grip.apply(rig, dt, 0, Math.sin(t * 0.3) * 0.07);
       renderer.shadowMap.needsUpdate = true;
