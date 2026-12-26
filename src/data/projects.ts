@@ -5,6 +5,8 @@ export interface Project {
   overview: string;
   highlights: { title: string; text: string }[];
   technologies: string[];
+  /** Shown beside a project that is still being built. Remove it when it ships. */
+  status?: string;
 }
 
 export const PROJECTS: Project[] = [
@@ -38,6 +40,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "learning-agent",
+    status: "New version in progress",
     title: "LLM-Powered Learning Agent",
     summary:
       "RAG architecture for precise answers from research papers. NVIDIA NeMo Guardrails for content safety and quality. Custom RAGAS metrics for response quality evaluation.",
@@ -49,5 +52,19 @@ export const PROJECTS: Project[] = [
       { title: "Quality is measured", text: "Custom RAGAS metrics score the factual accuracy, relevance and depth of each answer." },
     ],
     technologies: ["Python", "LangChain", "NVIDIA NeMo", "Hugging Face"],
+  },
+  {
+    id: "youtube-research-agent",
+    status: "Building it now",
+    title: "YouTube Research Agent",
+    summary:
+      "Give it a topic and it researches the web, picks out what matters, and writes a video script you can sit down and record.",
+    overview:
+      "An agent for people who make videos. You give it a topic, it does the research, and it writes the script from the hook to the outro.",
+    highlights: [
+      { title: "Research comes first", text: "It searches the web for the topic before it writes a word, so the script starts from real sources." },
+      { title: "A full script, not notes", text: "It writes every part of the video, ready to read out loud." },
+    ],
+    technologies: [],
   },
 ];

@@ -35,10 +35,13 @@ export default function ProjectPage({ project, next }: Props) {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-14 items-center mt-12 mb-20">
           <div>
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08] mb-5">{project.title}</h1>
+            {project.status && <p className="text-lg text-[var(--accent)] -mt-2 mb-4">{project.status}</p>}
             <p className="body-text sm:text-lg mb-5">{project.overview}</p>
-            <p className="text-sm" style={{ color: "var(--text-muted)" }} translate="no">
-              {project.technologies.join(", ")}
-            </p>
+            {project.technologies.length > 0 && (
+              <p className="text-sm" style={{ color: "var(--text-muted)" }} translate="no">
+                {project.technologies.join(", ")}
+              </p>
+            )}
           </div>
           <div className="min-w-0">
             <ProjectDemo id={project.id} />
