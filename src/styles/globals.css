@@ -356,3 +356,25 @@ body {
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent);
   mask-composite: intersect;
 }
+
+/* ─── Inspection line and its camera view ─── */
+.scene-line { height: 340px; }
+@media (min-width: 640px) { .scene-line { height: 430px; } }
+.feed {
+  position: absolute;
+  top: 0;
+  right: 8.5%;
+  width: clamp(160px, 37%, 236px);
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--text-muted);
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+.feed span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding-top: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}

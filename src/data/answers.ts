@@ -33,6 +33,11 @@ export const ANSWERS: Answer[] = [
     link: { label: "Read about the grading bot", href: "/projects/ai-evaluation-bot" },
   },
   {
+    keywords: ["pcb", "circuit", "board", "boards", "inspection", "camera", "vision", "goa", "factory"],
+    text: "During his internship at SmartLink Holdings in Goa, Raj validated a computer vision tool that finds errors on circuit boards from a live camera feed.",
+    link: { label: "Watch the inspection line", href: "/projects/pcb-inspection" },
+  },
+  {
     keywords: ["youtube", "video", "videos", "script", "scripts"],
     text: "Raj is building a YouTube research agent now. You give it a topic, it researches the web, and it writes the video script.",
     link: { label: "See the preview", href: "/projects/youtube-research-agent" },
