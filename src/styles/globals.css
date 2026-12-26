@@ -303,3 +303,13 @@ body {
   transition: color 0.2s ease;
 }
 .suggestion:hover { color: var(--accent); }
+
+/* ─── Answer sentences that link to their page ─── */
+.claim {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 0.375rem;
+  transition: color 0.2s ease;
+}
+.claim:hover:not(:disabled), .claim[aria-pressed="true"] { color: var(--accent); }
