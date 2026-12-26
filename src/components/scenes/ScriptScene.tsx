@@ -20,7 +20,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix } from "@/lib/sceneKit";
-import { glsl, INK, MOSS, PAPER } from "@/lib/palette";
+import { glsl, INK, MOON, MOSS, PAPER } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const R = 1.12;
@@ -71,7 +71,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uPx * (1.0 + vK * 1.3) / -mv.z;
       }`,
-    fragmentShader: `varying float vK, vA; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(mix(${glsl(INK)}, ${glsl(MOSS)}, clamp(vK * 1.4, 0.0, 1.0)), min(vA, 1.0)); }`,
+    fragmentShader: `varying float vK, vA; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(mix(${glsl(MOON)}, ${glsl(MOSS)}, clamp(vK * 1.4, 0.0, 1.0)), min(vA, 1.0)); }`,
   });
   globe.add(new Points(dotGeo, dotMat));
 
@@ -94,7 +94,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       }
   const lineGeo = new BufferGeometry();
   lineGeo.setAttribute("position", new BufferAttribute(new Float32Array(lines), 3));
-  globe.add(new LineSegments(lineGeo, new LineBasicMaterial({ color: "#6d736b", transparent: true, opacity: 0.32, depthWrite: false })));
+  globe.add(new LineSegments(lineGeo, new LineBasicMaterial({ color: "#8f968d", transparent: true, opacity: 0.3, depthWrite: false })));
 
   // One source per frame: a pin that rises from the globe.
   const up = new Vector3(0, 1, 0);
@@ -105,9 +105,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       toneMapped: false,
       map: drawn(96, 96, (ctx) => {
         const g = ctx.createRadialGradient(48, 48, 3, 48, 48, 48);
-        g.addColorStop(0, "rgba(77,97,53,1)");
-        g.addColorStop(0.3, "rgba(77,97,53,.4)");
-        g.addColorStop(1, "rgba(77,97,53,0)");
+        g.addColorStop(0, "rgba(166,187,123,1)");
+        g.addColorStop(0.3, "rgba(166,187,123,.4)");
+        g.addColorStop(1, "rgba(166,187,123,0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 96, 96);
       }),
@@ -164,7 +164,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         toneMapped: false,
         map: drawn(480, 310, (ctx) => {
           rounded(ctx);
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = PAPER;
           ctx.fill();
           ctx.strokeStyle = "#a9ada2";
           ctx.lineWidth = 4;
@@ -174,7 +174,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
           ctx.textBaseline = "top";
           ctx.fillText(text, 38, 42);
           [330, 380, 250].forEach((w, l) => {
-            ctx.fillStyle = l === 0 ? "#8fa663" : "#c3c6bd";
+            ctx.fillStyle = l === 0 ? "#8fa663" : "#b9bdb2";
             ctx.fillRect(38, 146 + l * 44, w, l === 0 ? 20 : 12);
           });
         }),

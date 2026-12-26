@@ -12,7 +12,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { calendar, microphone, network, speech } from "@/lib/shapes";
-import { INK, MOSS, rgb, SAND } from "@/lib/palette";
+import { GROUND, MOON, MOSS, rgb } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const SHAPES = [microphone, network, calendar, speech];
@@ -106,7 +106,7 @@ const fragmentShader = `
 
 function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D {
   const scene = new Scene();
-  scene.background = new Color(SAND);
+  scene.background = new Color(GROUND);
   const camera = new PerspectiveCamera(34, 1, 0.1, 40);
   const small = window.innerWidth < 1024;
   const n = small ? 9000 : 16000;
@@ -122,7 +122,7 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
       uStep: { value: 0 },
       uT: { value: 0 },
       uPx: { value: 1 },
-      uWhite: { value: rgb(INK) },
+      uWhite: { value: rgb(MOON) },
       uGreen: { value: rgb(MOSS) },
     },
     vertexShader,
