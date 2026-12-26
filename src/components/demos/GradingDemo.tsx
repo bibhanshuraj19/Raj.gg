@@ -1,9 +1,7 @@
-import dynamic from "next/dynamic";
+import { GradingScene } from "@/components/scenes";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useSeen } from "@/lib/useSeen";
 import { NUMS, Run, runs, TARGET } from "@/data/twoSum";
-
-const GradingScene = dynamic(() => import("@/components/scenes/GradingScene"), { ssr: false });
 
 const SUBMISSIONS: { label: string; run: Run; code: string; scores: Record<string, number>; feedback: string }[] = [
   {
@@ -49,7 +47,7 @@ export default function GradingDemo() {
   const [id, setId] = useState(0);
   const [count, setCount] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  const seen = useInView(box, { once: true, amount: 0.5 });
+  const seen = useSeen(box, 0.5);
   const s = SUBMISSIONS[n];
   const total = runs[s.run].steps.length;
   const done = count >= total;
@@ -68,11 +66,12 @@ export default function GradingDemo() {
   const unit = s.run === "nested" ? "comparison" : "lookup";
 
   return (
-    <div ref={box}>
-      <div role="img" aria-label={`Eight towers for the numbers ${NUMS.join(", ")}. Arcs show each ${unit} the code makes`} className="scene-box">
+    <>
+      <div ref={box} role="img" aria-label={`Eight towers for the numbers ${NUMS.join(", ")}. Arcs show each ${unit} the code makes`} className="show-scene">
         <GradingScene run={s.run} id={id} onCount={onCount} />
       </div>
-      <p className="text-center text-sm text-[var(--text-muted)] mt-1 mb-6">
+      <div className="show-panel">
+      <p className="text-sm text-[var(--text-muted)] mb-4">
         Which two add up to {TARGET}?{" "}
         <span className="tabular-nums text-[var(--text-primary)]">
           {count} {count === 1 ? unit : `${unit}s`}
@@ -87,41 +86,42 @@ export default function GradingDemo() {
           </button>
         ))}
       </div>
-      <div className="grid sm:grid-cols-[1.35fr_1fr] gap-x-8 gap-y-5 items-start">
-        <pre
-          className="font-mono text-[11px] leading-relaxed overflow-x-auto h-[112px]"
-          style={{ color: "var(--text-secondary)" }}
-          tabIndex={0}
-          aria-label="Sample student code"
-        >
-          {s.code}
-        </pre>
-        <dl className="space-y-2.5">
-          {Object.entries(s.scores).map(([name, score], i) => (
-            <div key={name} className="grid grid-cols-[4.5rem_1fr_2.75rem] items-center gap-3 text-sm">
-              <dt style={{ color: "var(--text-secondary)" }}>{name}</dt>
-              <dd className="h-[3px] rounded-full" style={{ background: "var(--border-hover)" }} aria-hidden>
-                <motion.div
-                  className="h-full rounded-full origin-left"
-                  style={{ background: score < 7 ? "#d9a94e" : "var(--accent)" }}
-                  initial={false}
-                  animate={{ scaleX: done ? score / 10 : 0 }}
-                  transition={{ duration: done ? 0.7 : 0.2, delay: done ? i * 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </dd>
-              <dd className="text-right tabular-nums transition-opacity duration-300" style={{ opacity: done ? 1 : 0.25 }}>
+      <pre
+        className="font-mono text-xs leading-relaxed overflow-x-auto h-[122px] text-[var(--text-secondary)]"
+        tabIndex={0}
+        aria-label="Sample student code"
+      >
+        {s.code}
+      </pre>
+      <dl className="grid grid-cols-3 gap-5 mt-4 text-sm">
+        {Object.entries(s.scores).map(([name, score], i) => (
+          <div key={name}>
+            <div className="flex justify-between">
+              <dt className="text-[var(--text-secondary)]">{name}</dt>
+              <dd className="tabular-nums transition-opacity duration-300" style={{ opacity: done ? 1 : 0.4 }}>
                 {done ? score : "?"}/10
               </dd>
             </div>
-          ))}
-        </dl>
-      </div>
+            <div className="h-[3px] rounded-full mt-1.5 bg-[var(--border-hover)]" aria-hidden>
+              <div
+                className="h-full rounded-full origin-left"
+                style={{
+                  background: score < 7 ? "#d9a94e" : "var(--accent)",
+                  transform: `scaleX(${done ? score / 10 : 0})`,
+                  transition: `transform ${done ? 0.7 : 0.2}s cubic-bezier(0.16, 1, 0.3, 1) ${done ? i * 0.12 : 0}s`,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </dl>
       <p className="text-[15px] mt-4 min-h-[3em] leading-[1.5]" aria-live="polite">
         {done ? s.feedback : ""}
       </p>
       <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
         Sample code and scores, to show the idea.
       </p>
-    </div>
+      </div>
+    </>
   );
 }

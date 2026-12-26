@@ -1,3 +1,5 @@
+import RakedLine from "@/components/RakedLine";
+
 const STACK: { title: string; items: [name: string, link: string][] }[] = [
   {
     title: "Voice",
@@ -50,22 +52,26 @@ const STACK: { title: string; items: [name: string, link: string][] }[] = [
   },
 ];
 
+/* Where the pebble lies in each divider. */
+const PEBBLES = [0.31, 0.74, 0.18, 0.56, 0.86];
+
 export default function Stack() {
   return (
     <section id="stack" className="wrap space">
-      <h2 className="section-title mb-12 lg:mb-16">Tools I use</h2>
+      <h2 className="section-title mb-10 lg:mb-14" data-reveal>Tools I use</h2>
       <dl>
-        {STACK.map((group) => (
-          <div key={group.title} className="grid md:grid-cols-[1fr_1.9fr] gap-x-14 gap-y-1 py-6 border-t border-[var(--border)]">
-            <dt className="text-[var(--text-muted)] md:pt-1">{group.title}</dt>
-            <dd className="flex flex-wrap gap-x-6 gap-y-0.5" translate="no">
+        {STACK.map((group, i) => (
+          <div key={group.title} className="tools">
+            <RakedLine at={PEBBLES[i % PEBBLES.length]} />
+            <dt className="text-[var(--text-muted)] md:pt-2">{group.title}</dt>
+            <dd className="flex flex-wrap gap-x-7 gap-y-0.5" translate="no">
               {group.items.map(([name, link]) => (
                 <a
                   key={name}
                   href={link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xl py-1 transition-colors duration-200 hover:text-[var(--accent)]"
+                  className="tool"
                 >
                   {name}
                 </a>

@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono-ascii.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* The colors of a rock garden: at night: dark sand, moonlight, moss, and one red seal. See also lib/palette.ts. */
 :root {
   --bg: #161a19;
@@ -22,7 +28,8 @@
 html { scroll-behavior: smooth; color-scheme: dark; }
 a, button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 section[id] { scroll-margin-top: -1.5rem; }
-[id].anchor { scroll-margin-top: 5rem; }
+#contact { scroll-margin-top: 0; }
+[id].anchor { scroll-margin-top: 0; }
 @media (min-width: 1024px) { section[id] { scroll-margin-top: -5rem; } }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 ::selection { background: var(--text-primary); color: var(--bg); }
@@ -38,7 +45,7 @@ body {
 
 /* ─── Text ─── */
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
-.section-title { font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.05; letter-spacing: -0.02em; }
+.section-title { font-size: clamp(3.5rem, 10vw, 8rem); line-height: 1; letter-spacing: -0.035em; padding-bottom: 0.2em; margin-left: -0.04em; }
 .section-lead { margin-top: 1rem; max-width: 36rem; color: var(--text-secondary); line-height: 1.7; }
 .item-title { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.015em; }
 .body-text { max-width: 36rem; color: var(--text-secondary); line-height: 1.75; }
@@ -72,7 +79,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
   background: var(--seal);
   color: #f7f5ef;
   font-family: var(--serif);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.0625rem;
   line-height: 1;
 }
@@ -94,28 +101,93 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
 .pill:hover { border-color: var(--text-primary); color: var(--text-primary); }
 .pill[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg); }
 
-/* ─── Opening ─── */
-.hero { position: relative; padding: 6.5rem 1.5rem 0; }
-.hero-name { position: relative; z-index: 1; pointer-events: none; }
-.hero-name h1 { font-size: clamp(3.5rem, 15.5vw, 5rem); line-height: 1; letter-spacing: -0.035em; }
-.hero-garden { height: 250px; margin: 0.25rem -1.5rem 0; }
-.hero-name .body-text { max-width: 26rem; }
-.hero-ask { position: relative; z-index: 1; max-width: 27rem; }
-@media (min-width: 900px) {
-  .hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 3rem;
-    min-height: max(100svh, 820px);
-    padding: 7.5rem max(2rem, calc(50vw - 34rem)) 3rem;
-  }
-  .hero-name h1 { font-size: clamp(5rem, 8.6vw, 8.25rem); }
-  .hero-garden { position: absolute; inset: 0 0 0 36%; height: auto; margin: 0; }
+/* ─── Top bar ─── */
+.site-bar { position: fixed; inset: 0 0 auto; z-index: 50; }
+/* The page fades out under the bar instead of being cut by a line. */
+.site-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.75rem;
+  z-index: -1;
+  background: linear-gradient(var(--bg) 55%, rgb(22 26 25 / 0));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
 }
+.site-bar[data-solid]::before { opacity: 1; }
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block;
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* ─── Opening ─── */
+/* Taller than the screen: the garden stays put while the camera climbs. */
+.hero { position: relative; height: 175svh; }
+.hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 5.5rem 1.5rem 1.25rem; }
+/* The garden sinks back into the page at the bottom. */
+.hero-stage::after { content: ''; position: absolute; inset: auto 0 0; height: 6rem; background: linear-gradient(rgb(22 26 25 / 0), var(--bg)); pointer-events: none; }
+.hero-garden, .hero-canvas { position: absolute; inset: 0; }
+.hero-canvas { transition: opacity 0.6s ease; }
+.hero-name, .hero-ask { position: relative; z-index: 2; }
+.hero-name { pointer-events: none; }
+.hero-name h1 { font-size: clamp(3.5rem, 15.5vw, 5rem); line-height: 1; letter-spacing: -0.035em; padding-bottom: 0.22em; margin-bottom: -0.22em; }
+.hero-name .body-text { max-width: 26rem; }
+.hero-ask { pointer-events: none; }
+.hero-ask > * { pointer-events: auto; }
+.hero-answer { font-size: 0.9375rem; line-height: 1.625; pointer-events: none; }
+.hero-answer > * { pointer-events: auto; }
+.hero-suggest { display: flex; gap: 0.5rem; margin-inline: -1.5rem; padding-inline: 1.5rem; overflow-x: auto; scrollbar-width: none; }
+.hero-suggest .suggestion { flex: none; min-height: 40px; padding: 0 0.9rem; border: 1px solid var(--border-hover); border-radius: 3px; background: rgb(22 26 25 / 0.6); font-size: 0.9375rem; }
+
+/* The words fade as the reader starts to climb. --climb runs from 0 to 1 and is set by the garden. */
+.hero-name, .hero-ask { opacity: calc(1 - var(--climb, 0) * 2.4); transform: translateY(calc(var(--climb, 0) * -5rem)); }
+.hero[data-climbed] :is(.hero-name, .hero-ask) { visibility: hidden; }
+/* On a phone the answer grows over the garden, so the garden dims behind it. */
+.hero-ask::before { content: ''; position: absolute; z-index: -1; inset: -3.5rem -1.5rem -1.25rem; background: linear-gradient(rgb(22 26 25 / 0), rgb(22 26 25 / 0.9) 3.5rem); opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+.hero-ask:has(.hero-answer p:not(.sr-only):not(:empty))::before { opacity: 1; }
+
+/* The names of the stones, seen from above. */
+.hero-map { position: absolute; inset: 0; z-index: 3; opacity: var(--show, 0); pointer-events: none; }
+.hero-map:not([data-on]) { visibility: hidden; }
+.hero-map a { position: absolute; left: 0; top: 0; display: grid; justify-items: center; padding: 0.35rem 0.75rem; text-align: center; white-space: nowrap; }
+.hero-map[data-on] a { pointer-events: auto; }
+.hero-map b { font-family: var(--serif); font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; text-decoration-color: transparent; transition: text-decoration-color 0.3s ease; }
+.hero-map a:hover b { text-decoration-color: currentColor; }
+.hero-map span { font-size: 0.9375rem; color: var(--text-secondary); }
+
+@media (min-width: 900px) {
+  .hero-stage { gap: 3rem; min-height: 680px; padding: 7.5rem max(2rem, calc(50vw - 34rem)) 3rem; }
+  .hero-name h1 { font-size: clamp(5rem, min(8.6vw, 15svh), 8.25rem); }
+  .hero-canvas { --room-x: 0.36; }
+  .hero-ask { max-width: 27rem; }
+  .hero-ask::before { display: none; }
+  .hero-answer { min-height: 136px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+  .hero-suggest { flex-direction: column; align-items: flex-start; gap: 0; margin: 0; padding: 0; }
+  .hero-suggest .suggestion { min-height: 0; padding: 0.45rem 0; border: 0; background: none; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .hero-stage { padding-top: 4.75rem; }
+  .hero-name h1 { font-size: 3.25rem; }
+  .hero-name .body-text { font-size: 0.9375rem; line-height: 1.55; margin-top: 0.75rem; }
+  .hero-name .mt-8 { margin-top: 1rem; }
+}
+.hero:has([data-no-3d]) { height: auto; }
+.hero:has([data-no-3d]) .hero-stage { position: static; }
+.hero:has([data-no-3d]) .hero-map { display: none; }
 
 /* ─── Assistant ─── */
-.ask-bar { display: flex; align-items: center; border-bottom: 1px solid var(--text-primary); }
+.ask-bar { display: flex; align-items: center; margin-top: 0.75rem; border-bottom: 1px solid var(--text-primary); }
 .ask-bar:focus-within { border-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
 .icon-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 3px; color: var(--text-secondary); transition: color 0.25s ease, background-color 0.25s ease; }
 .icon-btn:hover, .icon-btn[aria-pressed="true"] { color: var(--text-primary); }
@@ -130,34 +202,121 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; }
 .claim:hover:not(:disabled), .claim[aria-pressed="true"] { color: var(--accent); }
 
 /* ─── Scroll story ─── */
-.story-stage { position: sticky; z-index: 10; top: 4rem; height: 42svh; margin-inline: -1.5rem; background: var(--bg); }
-/* Text fades as it slides under the scene. */
-.story-stage::after { content: ''; position: absolute; inset: 100% 0 auto; height: 3rem; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+/* The scene stays while its steps pass over it. Both fill the width of the page. */
+.story { position: relative; margin-inline: calc(50% - 50vw); }
+.story-stage { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; --room-y: 0.09; --room-h: 0.5; }
+/* The stage has no edges: it fades in and out of the page. */
+.story-stage::before, .story-stage::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 14svh; background: linear-gradient(var(--bg), rgb(22 26 25 / 0)); pointer-events: none; }
+.story-stage::after { inset: auto 0 0; background: linear-gradient(rgb(22 26 25 / 0), var(--bg)); }
+.story-steps { position: relative; z-index: 2; pointer-events: none; }
+.story-steps a { pointer-events: auto; }
+.story-steps article { min-height: 92svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 62svh 1.5rem 0; }
+.story-steps article:last-child { min-height: 100svh; }
+.story-steps h4 { font-family: var(--serif); font-weight: 600; font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 0.9rem; text-wrap: balance; }
 @media (min-width: 1024px) {
-  .story-stage { height: calc(100svh - 4rem); margin-inline: -4rem 0; }
-  .story-stage::after { display: none; }
+  .story-stage { --room-x: 0.01; --room-w: 0.53; --room-y: 0; --room-h: 1; }
+  .story-steps { width: min(28rem, 34vw); margin-left: auto; margin-right: max(2rem, calc(50vw - 34rem)); }
+  .story-steps article { min-height: 100svh; justify-content: center; padding: 0; }
 }
+.story-stage:has([data-no-3d]) { display: none; }
+.story:has([data-no-3d]) article { min-height: 0; padding-block: 2.5rem; }
 
-/* ─── Scenes ─── */
-.scene { width: 100%; height: 100%; transition: opacity 1s ease; }
-.scene-box { height: 300px; margin-inline: -1.5rem; }
-.scene-tall { height: 330px; }
-.scene-line { height: 340px; }
-@media (min-width: 640px) {
-  .scene-box { height: 390px; margin-inline: 0; }
-  .scene-tall { height: 430px; }
-  .scene-line { height: 440px; }
+/* ─── Projects on stage ─── */
+.scene, .show-scene > * { width: 100%; height: 100%; }
+.scene { transition: opacity 1s ease; }
+.show { position: relative; margin-inline: calc(50% - 50vw); }
+.show-text, .show-panel { position: relative; padding-inline: 1.5rem; }
+.show-scene { position: relative; height: min(112vw, 30rem); margin-block: 0.5rem 0.25rem; }
+.show-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--bg), rgb(22 26 25 / 0) 3rem calc(100% - 4rem), var(--bg)); pointer-events: none; }
+@media (min-width: 640px) { .show-text, .show-panel { padding-inline: 2rem; } }
+@media (min-width: 1024px) {
+  .show {
+    display: grid;
+    grid-template-columns: minmax(0, 27rem);
+    align-content: center;
+    row-gap: 1.75rem;
+    min-height: min(100svh, 62rem);
+    padding: 4.5rem max(2rem, calc(50vw - 34rem)) 2.5rem;
+  }
+  .show-text, .show-panel { grid-column: 1; padding: 0; z-index: 1; pointer-events: none; }
+  .show-text > *, .show-panel > * { pointer-events: auto; }
+  .show-scene { position: absolute; inset: 0; height: auto; margin: 0; --room-x: 0.41; --room-w: 0.57; }
+  .show-flip { justify-content: end; }
+  .show-flip .show-scene { --room-x: 0.02; }
 }
-/* Scenes melt into the page instead of ending at a hard edge. */
-.scene-box .scene { mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
-.scene-tall .scene {
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-composite: intersect;
+/* The belt runs off both sides, so it dims where it passes behind the words. */
+@media (min-width: 1024px) {
+  .show-line::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) max(29rem, calc(50vw - 7rem)), rgb(22 26 25 / 0) max(37rem, calc(50vw + 3rem))); pointer-events: none; }
 }
-.wave-band { margin: 3rem calc(50% - 50vw) 0; min-height: 200px; }
-.hero-garden:has([data-no-3d]), .story-stage:has([data-no-3d]), .scene-box:has([data-no-3d]) { display: none; }
+.show-scene:has([data-no-3d]) { display: none; }
 
-.feed { position: absolute; top: 0; right: 8.5%; width: clamp(160px, 37%, 236px); aspect-ratio: 4 / 3; border: 1px solid var(--border-hover); pointer-events: none; transition: opacity 1s ease; }
+/* What the inspection camera sees, inset in the scene. */
+.feed { position: absolute; z-index: 1; top: 7%; right: 6%; width: clamp(150px, 38%, 236px); aspect-ratio: 4 / 3; border: 1px solid var(--border-hover); pointer-events: none; transition: opacity 1s ease; }
 .feed span { position: absolute; top: 100%; left: 0; padding-top: 0.3rem; font-size: 0.8125rem; color: var(--text-muted); }
+@media (min-width: 1024px) { .feed { top: 13%; right: max(2rem, calc(50vw - 34rem)); width: min(20vw, 280px); } }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* ─── Tools ─── */
+.tools { display: grid; gap: 0.25rem 3.5rem; padding-bottom: 1.1rem; }
+.tool { padding-block: 0.25rem; font-size: 1.375rem; transition: color 0.25s ease; }
+.tool:hover { color: var(--accent); }
+@media (min-width: 768px) {
+  .tools { grid-template-columns: 1fr 1.9fr; padding-bottom: 1.6rem; }
+  .tool { font-size: 1.625rem; }
+}
+.raked-line { grid-column: 1 / -1; display: block; width: 100%; height: 40px; margin-bottom: 0.35rem; overflow: visible; }
+.raked-line path { fill: none; stroke: var(--border-hover); stroke-width: 1; }
+.raked-line path:nth-child(2) { stroke: #78847d; }
+.raked-line ellipse { fill: #4b544f; }
+
+/* ─── The end ─── */
+.finale { position: relative; display: grid; min-height: 100svh; margin-top: 5rem; padding: 0 1.5rem 2rem; grid-template-rows: 1fr auto; overflow: hidden; }
+.finale-ring { position: absolute; inset: 0 0 5.5rem; --room-h: 0.94; }
+.finale-ring::after { content: ''; position: absolute; inset: auto 0 0; height: 7rem; background: linear-gradient(rgb(22 26 25 / 0), var(--bg)); pointer-events: none; }
+.finale-words { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 0.6rem; text-align: center; pointer-events: none; padding-bottom: 4svh; }
+.finale-words > a, .finale-words > button { pointer-events: auto; }
+.finale-words h2 { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; }
+.finale-words p { color: var(--text-secondary); }
+.finale-mail { font-family: var(--serif); font-weight: 600; font-size: clamp(1.125rem, 2.1vw, 1.75rem); padding-block: 0.35rem; }
+.finale-words .pill { margin-top: 0.4rem; background: rgb(22 26 25 / 0.7); }
+.finale-links { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; max-width: 64rem; width: 100%; margin-inline: auto; }
+@media (max-width: 767px) { .finale-ring { inset: 0 0 9rem; } }
+@media (min-width: 768px) { .finale-links { grid-template-columns: repeat(4, 1fr); } }
+.finale:has([data-no-3d]) { min-height: 0; padding-block: 4rem 2rem; }
+
+/* ─── Reveals ─── */
+/* A heading appears the way sand is raked: thin lines drawn from the left, which then fill. */
+@property --cut { syntax: '<length>'; inherits: false; initial-value: 9px; }
+@property --go { syntax: '<percentage>'; inherits: false; initial-value: 130%; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name h1, .js h2[data-reveal] {
+    mask-image: linear-gradient(90deg, #000 calc(var(--go) - 25%), transparent var(--go)), repeating-linear-gradient(#000 0 var(--cut), transparent var(--cut) 9px);
+    mask-composite: intersect;
+  }
+  .js h2[data-reveal]:not(.seen) { --go: 0%; }
+  .hero-name h1, .js h2[data-reveal].seen { animation: rake 1.9s both; }
+  .js .raked-line path { stroke-dasharray: 2200; stroke-dashoffset: 2200; }
+  .js .raked-line.seen path { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s cubic-bezier(0.3, 0, 0.2, 1); }
+  .js .raked-line.seen path:nth-child(2) { transition-delay: 0.12s; }
+  .js .raked-line.seen path:nth-child(3) { transition-delay: 0.24s; }
+  .js .raked-line ellipse { transform-box: fill-box; transform-origin: center; scale: 0; transition: scale 0.6s 0.9s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  .js .raked-line.seen ellipse { scale: 1; }
+}
+@keyframes rake {
+  0% { --go: 0%; --cut: 1.5px; animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1); }
+  60% { --go: 130%; --cut: 2.5px; animation-timing-function: ease-in-out; }
+  100% { --go: 130%; --cut: 9px; }
+}
+
+/* A new page opens as a ring in water, from where the reader tapped. */
+::view-transition-old(root) { animation: none; z-index: 0; }
+::view-transition-new(root) { z-index: 1; animation: ring 0.75s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes ring {
+  from { clip-path: circle(0 at var(--tap-x, 50%) var(--tap-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--tap-x, 50%) var(--tap-y, 50%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero { height: auto; }
+  .hero-stage { position: relative; }
+}

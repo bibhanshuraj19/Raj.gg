@@ -8,7 +8,7 @@ A modern, responsive personal portfolio website built with [Next.js](https://nex
 
 - **⚡ High Performance**: Built with Next.js for server-side rendering and static site generation.
 - **🎨 Modern Design**: Styled with Tailwind CSS for a clean and responsive UI.
-- **🎭 Smooth Animations**: Enhanced user experience with Framer Motion transitions.
+- **🎭 Smooth Animations**: 3D scenes drawn by a small WebGL 2 renderer written for this site (`src/lib/gl`), and CSS for the rest.
 - **📱 Fully Responsive**: Optimized for desktops, tablets, and mobile devices.
 - **🧩 Interactive Components**: Utilizes Headless UI and custom React components.
 - **🔍 SEO Friendly**: Integrated with `next-seo` for better search engine visibility.
@@ -17,8 +17,8 @@ A modern, responsive personal portfolio website built with [Next.js](https://nex
 
 - **Framework**: [Next.js](https://nextjs.org/) (React)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **3D**: a custom WebGL 2 renderer in `src/lib/gl`, with maths and shapes from [three.js](https://threejs.org/)
 - **Icons**: [Lucide React](https://lucide.dev/)
 - **UI Components**: [Headless UI](https://headlessui.com/)
 - **Deployment**: [Vercel](https://vercel.com/)

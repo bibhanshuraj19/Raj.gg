@@ -1,8 +1,6 @@
-import dynamic from "next/dynamic";
+import { ScriptScene } from "@/components/scenes";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
-
-const ScriptScene = dynamic(() => import("@/components/scenes/ScriptScene"), { ssr: false });
+import { useSeen } from "@/lib/useSeen";
 
 const PARTS = ["Hook", "Point 1", "Point 2", "Point 3", "Outro"];
 const TOPICS: { topic: string; script: string[] }[] = [
@@ -46,7 +44,7 @@ export default function ScriptDemo() {
   const [lines, setLines] = useState<string[]>([]);
   const run = useRef(0);
   const box = useRef<HTMLDivElement>(null);
-  const seen = useInView(box, { once: true, amount: 0.45 });
+  const seen = useSeen(box, 0.45);
 
   const make = useCallback(async (i: number) => {
     const id = ++run.current;
@@ -89,12 +87,13 @@ export default function ScriptDemo() {
   );
 
   return (
-    <div ref={box}>
-      <div role="img" aria-label="A globe of web pages. The useful ones light up and drop into five frames of a video script" className="scene-box">
+    <>
+      <div ref={box} role="img" aria-label="A globe of web pages. The useful ones light up and drop into five frames of a video script" className="show-scene">
         <ScriptScene phase={phase} filled={lines.length} id={asked} labels={PARTS} />
       </div>
 
-      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-5 mb-3">{TOPICS[n].topic}</p>
+      <div className="show-panel">
+      <p className="text-xl font-semibold font-[family-name:var(--serif)] mb-3">{TOPICS[n].topic}</p>
       <dl className="min-h-[250px] sm:min-h-[168px] text-[15px] leading-relaxed" aria-live="polite" aria-busy={phase !== "done"}>
         {phase === "search" && <p style={{ color: "var(--text-muted)" }}>Reading the web…</p>}
         {lines.map((line, i) => (
@@ -115,6 +114,7 @@ export default function ScriptDemo() {
       <p className="text-xs mt-4" style={{ color: "var(--text-muted)" }}>
         A preview of what it will do, with sample scripts.
       </p>
-    </div>
+      </div>
+    </>
   );
 }

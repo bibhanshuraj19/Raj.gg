@@ -19,10 +19,10 @@ import {
   Scene,
   ShaderMaterial,
   Vector3,
-  WebGLRenderer,
-} from "three";
-import { BG, disposeAll, drawn, ease, fit, FONT, handle, mix, random, sheet } from "@/lib/sceneKit";
+} from "@/lib/gl/three";
+import { BG, disposeAll, drawn, ease, fit, FONT, handle, mix, pond, random, sheet } from "@/lib/sceneKit";
 import { glsl, GROUND, INK, MOSS, PAPER } from "@/lib/palette";
+import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const R = 1.32;
@@ -30,14 +30,15 @@ const H = 3.3;
 const TURN = 0.38;
 
 /** Documents in a double spiral. A light scans them, then the pages that match fly out. */
-function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
+function build(stage: Stage, input: { current: Input }): Scene3D {
   const scene = new Scene();
   scene.background = new Color(BG);
   scene.fog = new Fog(BG, 5.4, 9.6);
   const camera = new PerspectiveCamera(32, 1, 0.1, 50);
   const rig = new Group();
   scene.add(rig);
-  const grip = handle(renderer.domElement, 0.12);
+  const grip = handle(stage, { reach: 0.12, rise: 3.4, swing: 1.2 });
+  const water = pond(stage, scene, -H / 2 - 0.32, { size: 4.6 });
   const n = 96;
   const r = random(19);
 
@@ -171,14 +172,14 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
 
   return {
     resize(w, h) {
-      const z = fit(camera, w, h, 4.3, 3.85);
+      const z = fit(camera, w, h, 4.3, 4.55);
       camera.position.set(0, 0.35, z);
-      camera.lookAt(0, 0.05, 0);
+      camera.lookAt(0, -0.18, 0);
       wide = Math.min(1, w / h / 1.3);
       (scene.fog as Fog).near = z - 0.9;
       (scene.fog as Fog).far = z + 2.3;
       streamMat.uniforms.uDown.value = -Math.tan((camera.fov * Math.PI) / 360) * (z - 1.6) - 0.1;
-      streamMat.uniforms.uPx.value = h * renderer.getPixelRatio() * 0.085;
+      streamMat.uniforms.uPx.value = h * stage.getPixelRatio() * 0.085;
     },
     frame(t, dt, still) {
       const { phase, titles, focus } = input.current;
@@ -218,7 +219,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         }
       }
 
-      grip.apply(rig, dt, 0.06, 0, 0);
+      grip.apply(rig, dt, 0.06, 0, still, 0);
       pages.forEach((x, i) => {
         const a = x.a + rot;
         const used = picks.some((y) => y.title && y.home === i && y.k > 0.02);
@@ -260,7 +261,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       streamMat.uniforms.uA.value += ((from && !still ? 1 : 0) - streamMat.uniforms.uA.value) * Math.min(1, dt * 5);
       streamMat.uniforms.uT.value = t;
 
-      renderer.render(scene, camera);
+      water.render(camera, t);
     },
     dispose() {
       grip.dispose();

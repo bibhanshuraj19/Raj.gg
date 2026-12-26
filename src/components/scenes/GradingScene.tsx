@@ -10,23 +10,20 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
-  NeutralToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
-  PCFShadowMap,
   QuadraticBezierCurve3,
   Scene,
   ShaderMaterial,
-  ShadowMaterial,
   SpotLight,
   TubeGeometry,
   Vector3,
-  WebGLRenderer,
-} from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, studio } from "@/lib/sceneKit";
+} from "@/lib/gl/three";
+import { roundedBox } from "@/lib/gl/geometry";
+import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, pond } from "@/lib/sceneKit";
 import { MOON, MOSS, rgb, SHU } from "@/lib/palette";
 import { NUMS, Run, runs } from "@/data/twoSum";
+import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const GAP = 0.66;
@@ -34,45 +31,18 @@ const xOf = (i: number) => (i - (NUMS.length - 1) / 2) * GAP;
 const heightOf = (n: number) => 0.34 + n * 0.055;
 const SHELF = { y: 2.0, z: -1.25 };
 
-function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
-  renderer.toneMapping = NeutralToneMapping;
+function build(stage: Stage, input: { current: Input }): Scene3D {
   const scene = new Scene();
   scene.background = new Color(BG);
-  const endStudio = studio(renderer, scene, 0.75);
+  scene.environmentIntensity = 0.75;
   const camera = new PerspectiveCamera(32, 1, 0.1, 50);
   const rig = new Group();
   scene.add(rig);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
   const key = new SpotLight("#fff8ec", 90, 24, 0.6, 0.6);
   key.position.set(-3.6, 6, 3.6);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 6;
-  key.shadow.bias = -0.0005;
   scene.add(key, key.target);
-  // A pool of moonlight on the ground, so the towers have something to throw a shadow on.
-  const pool = new Mesh(
-    new PlaneGeometry(7.5, 3).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-      map: drawn(256, 256, (ctx) => {
-        const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-        g.addColorStop(0, "rgba(150,164,156,.3)");
-        g.addColorStop(0.5, "rgba(150,164,156,.12)");
-        g.addColorStop(1, "rgba(150,164,156,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 256, 256);
-      }),
-    })
-  );
-  pool.position.y = -0.01;
-  const floor = new Mesh(new PlaneGeometry(16, 10).rotateX(-Math.PI / 2), new ShadowMaterial({ color: "#050707", opacity: 0.6 }));
-  floor.receiveShadow = true;
-  rig.add(pool, floor);
-  const grip = handle(renderer.domElement);
+  const water = pond(stage, scene, 0, { size: 5.2 });
+  const grip = handle(stage, { rise: 1.75 });
 
   const label = (text: string, color: string) =>
     new MeshBasicMaterial({
@@ -97,9 +67,8 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       clearcoatRoughness: 0.25,
       emissive: "#000000",
     });
-    const tower = new Mesh(new RoundedBoxGeometry(0.44, h, 0.44, 4, 0.05), mat);
+    const tower = new Mesh(roundedBox(0.44, h, 0.44, 4, 0.05), mat);
     tower.position.set(xOf(i), h / 2, 0);
-    tower.castShadow = true;
     const face = new Mesh(new PlaneGeometry(0.36, 0.36), label(String(n), "#f2f2f2"));
     face.position.set(0, h / 2 - 0.24, 0.225);
     tower.add(face);
@@ -120,7 +89,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   );
   const tokens = NUMS.map((n) => {
     const mat = new MeshPhysicalMaterial({ color: "#59615b", roughness: 0.35, clearcoat: 0.6, emissive: "#000000" });
-    const token = new Mesh(new RoundedBoxGeometry(0.34, 0.34, 0.3, 3, 0.05), mat);
+    const token = new Mesh(roundedBox(0.34, 0.34, 0.3, 3, 0.05), mat);
     const face = new Mesh(new PlaneGeometry(0.28, 0.28), label(String(n), "#f2f2f2"));
     face.position.z = 0.156;
     token.add(face);
@@ -180,6 +149,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   let playing = -1;
   let shelfIn = 0;
   let told = -1;
+  let ringed = -1;
 
   return {
     resize(w, h) {
@@ -202,6 +172,13 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       if (count !== told) {
         told = count;
         onCount(count);
+      }
+
+      // The answer lands: the towers it names send rings across the water.
+      const end = plan.steps[n - 1];
+      if (at >= n - 0.4 && ringed !== playing) {
+        ringed = playing;
+        [end.i, end.j ?? end.i].forEach((i) => water.drop(xOf(i), 0.1, 1.1));
       }
 
       const usesShelf = run !== "nested";
@@ -243,12 +220,11 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         mat.emissive.lerp(slotGlow[i], Math.min(1, dt * 12));
       });
 
-      grip.apply(rig, dt, 0, Math.sin(t * 0.4) * 0.16);
-      renderer.render(scene, camera);
+      grip.apply(rig, dt, 0, Math.sin(t * 0.4) * 0.16, still);
+      water.render(camera, t);
     },
     dispose() {
       grip.dispose();
-      endStudio();
       disposeAll(scene);
     },
   };

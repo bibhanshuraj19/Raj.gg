@@ -1,7 +1,5 @@
-import dynamic from "next/dynamic";
+import { EnsoScene } from "@/components/scenes";
 import { useState } from "react";
-
-const WaveField = dynamic(() => import("@/components/scenes/WaveField"), { ssr: false });
 
 const EMAIL = "rajbibhanshu19@gmail.com";
 
@@ -27,12 +25,14 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="wrap space">
-      <h2 className="section-title">Say hello</h2>
-      <p className="section-lead mb-12">Have a project or a role in mind? I&apos;d like to hear about it.</p>
-
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mb-14">
-        <a href={`mailto:${EMAIL}`} className="link text-[22px] sm:text-4xl font-semibold font-[family-name:var(--serif)]" translate="no">
+    <section id="contact" className="finale">
+      <div className="finale-ring">
+        <EnsoScene />
+      </div>
+      <div className="finale-words">
+        <h2>Say hello</h2>
+        <p>Have a project or a role in mind?</p>
+        <a href={`mailto:${EMAIL}`} className="link finale-mail" translate="no">
           {EMAIL}
         </a>
         <button type="button" className="pill" onClick={copy}>
@@ -40,12 +40,10 @@ export default function Contact() {
         </button>
       </div>
 
-      <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
+      <dl className="finale-links">
         {SOCIALS.map((s) => (
           <div key={s.name}>
-            <dt className="text-sm" style={{ color: "var(--text-muted)" }}>
-              {s.name}
-            </dt>
+            <dt className="text-sm text-[var(--text-muted)]">{s.name}</dt>
             <dd translate="no">
               {s.href ? (
                 <a href={s.href} target="_blank" rel="noopener noreferrer" className="link inline-block py-1">
@@ -58,9 +56,6 @@ export default function Contact() {
           </div>
         ))}
       </dl>
-      <div className="wave-band">
-        <WaveField />
-      </div>
     </section>
   );
 }

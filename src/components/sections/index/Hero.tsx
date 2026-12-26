@@ -3,13 +3,14 @@ import Assistant from "@/components/Assistant";
 export default function Hero() {
   return (
     <section className="hero">
+      <div className="hero-stage">
       <div className="hero-name">
         <h1>
           Bibhanshu
           <br />
           Raj
         </h1>
-        <p className="body-text sm:text-lg mt-6 max-w-[27rem]">
+        <p className="body-text sm:text-lg mt-6">
           AI engineer building voice agents, retrieval systems and computer vision, from research to production.
         </p>
         <div className="flex flex-wrap gap-3 mt-8 pointer-events-auto w-fit">
@@ -22,6 +23,7 @@ export default function Hero() {
         </div>
       </div>
       <Assistant />
+      </div>
     </section>
   );
 }
