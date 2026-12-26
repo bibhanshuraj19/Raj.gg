@@ -1,82 +1,145 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 
-const QUESTIONS = [
+interface Item {
+  q: string;
+  answer: string;
+  /** Sample quality scores out of 10. Left out when the guardrail blocks the question. */
+  scores?: Record<"Accuracy" | "Relevance" | "Depth", number>;
+}
+const ITEMS: Item[] = [
   {
     q: "What does multi-head attention do?",
-    ok: true,
-    a: "It lets the model attend to different parts of the input at the same time.",
+    answer: "It runs several attention steps side by side, so the model can follow different relationships between words at once.",
+    scores: { Accuracy: 9, Relevance: 10, Depth: 7 },
   },
   {
     q: "Why do transformers need positional encoding?",
-    ok: true,
-    a: "Attention alone ignores word order, so position has to be added to the input.",
+    answer: "Attention on its own ignores word order, so each word’s position is added to the input.",
+    scores: { Accuracy: 10, Relevance: 9, Depth: 6 },
   },
-  { q: "Who will win the match tonight?", ok: false, a: "That's off topic. I can only help with the research papers." },
+  { q: "Who will win the match tonight?", answer: "I can’t help with that one. Ask me about the research papers." },
 ];
-const STEPS = ["Question", "Guardrail", "Papers", "Answer"];
 
-/** Ask something on or off topic and see where the guardrail stops it. */
+type Phase = "ask" | "gate" | "passed" | "blocked";
+
+/** Send a question at the guardrail: it gets through to the papers, or bounces off. */
 export default function GuardrailDemo() {
   const [n, setN] = useState(0);
-  const [step, setStep] = useState(3);
-  const item = QUESTIONS[n];
-  const end = item.ok ? 3 : 1;
+  const [phase, setPhase] = useState<Phase>("ask");
+  const [text, setText] = useState("");
+  const [done, setDone] = useState(false);
+  const run = useRef(0);
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, amount: 0.5 });
+
+  const ask = useCallback(async (i: number) => {
+    const id = ++run.current;
+    const alive = () => run.current === id;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+    const item = ITEMS[i];
+    setN(i);
+    setPhase("ask");
+    setText("");
+    setDone(false);
+    await wait(350);
+    if (!alive()) return;
+    setPhase("gate");
+    await wait(750);
+    if (!alive()) return;
+    setPhase(item.scores ? "passed" : "blocked");
+    await wait(700);
+    const words = item.answer.split(" ");
+    for (let w = still ? words.length : 1; w <= words.length; w++) {
+      if (!alive()) return;
+      setText(words.slice(0, w).join(" "));
+      await wait(50);
+    }
+    if (alive()) setDone(true);
+  }, []);
 
   useEffect(() => {
-    if (step >= end) return;
-    const id = setTimeout(() => setStep(step + 1), 550);
-    return () => clearTimeout(id);
-  }, [step, end]);
+    if (seen && run.current === 0) ask(0);
+  }, [seen, ask]);
+  useEffect(
+    () => () => {
+      run.current++;
+    },
+    []
+  );
 
-  const blocked = !item.ok && step >= 1;
+  const { scores } = ITEMS[n];
+  const blocked = phase === "blocked";
+  const left = { ask: "6%", gate: "44%", passed: "94%", blocked: "16%" }[phase];
 
   return (
-    <div className="card p-5">
-      <div className="space-y-1">
-        {QUESTIONS.map((x, i) => (
-          <button
-            key={x.q}
-            type="button"
-            aria-pressed={i === n}
-            onClick={() => {
-              setN(i);
-              setStep(0);
+    <div ref={box} className="card p-5 sm:p-6">
+      <div className="relative h-24" aria-hidden>
+        <span className="absolute inset-x-0 top-8 h-px bg-[var(--border-hover)]" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <motion.span
+            key={i}
+            className="absolute left-1/2 w-[3px] h-[9px] -translate-x-1/2 rounded-full"
+            style={{ top: 6 + i * 11.5 }}
+            animate={{
+              backgroundColor: blocked ? "#f87171" : phase === "passed" ? "#34d399" : "#808080",
+              // The bars part to let a question through.
+              y: phase === "passed" ? (i < 2 ? -9 : i > 2 ? 9 : 0) : 0,
+              opacity: phase === "passed" && i === 2 ? 0 : 1,
             }}
-            className="block w-full text-left text-sm py-2.5 transition-colors duration-200 hover:text-[var(--text-primary)]"
-            style={{ color: i === n ? "var(--text-primary)" : "var(--text-muted)" }}
-          >
+            transition={{ duration: 0.25 }}
+          />
+        ))}
+        <motion.span
+          className="absolute top-8 w-5 h-5 rounded-full"
+          style={{ x: "-50%", y: "-50%" }}
+          initial={false}
+          animate={{ left, backgroundColor: blocked ? "#f87171" : phase === "passed" ? "#34d399" : "#ededed" }}
+          transition={phase === "ask" ? { duration: 0 } : blocked ? { type: "spring", stiffness: 260, damping: 14 } : { duration: 0.6, ease: "easeInOut" }}
+        />
+        <div className="absolute bottom-0 inset-x-0 flex justify-between text-sm text-[var(--text-muted)]">
+          <span>Question</span>
+          <span className={blocked ? "text-[#f87171]" : phase === "passed" ? "text-[var(--accent)]" : ""}>
+            {blocked ? "Off topic" : phase === "passed" ? "On topic" : "Guardrail"}
+          </span>
+          <span>Papers</span>
+        </div>
+      </div>
+
+      <p className="text-lg font-semibold tracking-tight mt-7">{ITEMS[n].q}</p>
+      <p className="text-[15px] leading-relaxed mt-2 min-h-[100px] sm:min-h-[52px] text-[var(--text-secondary)]" aria-live="polite" aria-busy={!done}>
+        {text}
+      </p>
+
+      <dl className="grid grid-cols-3 gap-4 mt-4 h-12">
+        {scores &&
+          Object.entries(scores).map(([name, score]) => (
+            <div key={name}>
+              <dt className="text-sm text-[var(--text-muted)]">{name}</dt>
+              <dd className="flex gap-[3px] mt-2" aria-label={`${score} out of 10`}>
+                {Array.from({ length: 10 }, (_, i) => (
+                  <motion.span
+                    key={i}
+                    className="h-3 flex-1 rounded-[1px]"
+                    initial={false}
+                    animate={{ backgroundColor: done && i < score ? "#34d399" : "#2e2e2e" }}
+                    transition={{ duration: 0.15, delay: done ? i * 0.05 : 0 }}
+                  />
+                ))}
+              </dd>
+            </div>
+          ))}
+      </dl>
+
+      <div className="flex flex-col items-start mt-5 border-t border-[var(--border)] pt-3">
+        {ITEMS.map((x, i) => (
+          <button key={x.q} type="button" aria-pressed={i === n} onClick={() => ask(i)} className="suggestion aria-pressed:text-[var(--accent)]">
             {x.q}
           </button>
         ))}
       </div>
-      <ol className="grid grid-cols-4 gap-2 mt-4">
-        {STEPS.map((s, i) => {
-          const stop = blocked && i === 1;
-          const on = i <= Math.min(step, end);
-          return (
-            <li
-              key={s}
-              className="pt-2.5 text-xs transition-colors duration-300"
-              style={{
-                borderTop: `2px solid ${stop ? "#f87171" : on ? "var(--accent)" : "var(--border-hover)"}`,
-                color: on ? "var(--text-primary)" : "var(--text-muted)",
-              }}
-            >
-              {stop ? "Blocked" : s}
-            </li>
-          );
-        })}
-      </ol>
-      <p
-        className="text-sm mt-5 min-h-[3.9em] leading-[1.3] transition-opacity duration-300"
-        style={{ opacity: step >= end ? 1 : 0 }}
-        aria-live="polite"
-      >
-        {step >= end ? item.a : ""}
-      </p>
-      <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-        Sample questions and answers.
-      </p>
+      <p className="text-xs mt-3 text-[var(--text-muted)]">Sample questions, answers and scores.</p>
     </div>
   );
 }
