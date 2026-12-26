@@ -5,7 +5,7 @@ export interface Project {
   overview: string;
   highlights: { title: string; text: string }[];
   technologies: string[];
-  /** Shown beside a project that is still being built. Remove it when it ships. */
+  /** A short line under the title: where it was done, or that it is still being built. */
   status?: string;
 }
 
@@ -37,6 +37,27 @@ export const PROJECTS: Project[] = [
       { title: "Vague questions still work", text: "Restructures 80% of indirect queries into ones it can act on, with reliable fallback replies for the rest." },
     ],
     technologies: ["Python", "LangChain", "OpenAI", "PostgreSQL"],
+  },
+  {
+    id: "pcb-inspection",
+    status: "Internship at SmartLink Holdings, Goa, 2024",
+    title: "PCB Inspection on a Live Camera",
+    summary:
+      "Finding errors on circuit boards while a camera watches them. During my internship I validated a computer vision tool that does this from live camera feeds.",
+    overview:
+      "A computer vision tool that spots errors on printed circuit boards. I validated it on live camera feeds during my engineering internship at SmartLink Holdings.",
+    highlights: [
+      { title: "Tested on live video", text: "I validated the tool using live camera feeds of circuit boards." },
+      {
+        title: "What the scene shows",
+        text: "Missing parts, solder bridges and shifted chips are common faults on circuit boards. The scene simulates them, so you can see how an inspection works.",
+      },
+      {
+        title: "Also at SmartLink",
+        text: "I built a warehouse inventory system with Python and PostgreSQL. It cut the time spent logging parts by about 40%.",
+      },
+    ],
+    technologies: [],
   },
   {
     id: "learning-agent",
