@@ -1,8 +1,6 @@
-import dynamic from "next/dynamic";
+import { InspectionScene } from "@/components/scenes";
 import { useCallback, useState } from "react";
 import type { Fault, Verdict } from "@/components/scenes/InspectionScene";
-
-const InspectionScene = dynamic(() => import("@/components/scenes/InspectionScene"), { ssr: false });
 
 const CHOICES: { fault: Fault; label: string }[] = [
   { fault: "missing", label: "Missing part" },
@@ -30,11 +28,12 @@ export default function InspectionDemo() {
   const color = verdict.phase === "fail" ? "var(--fault)" : verdict.phase === "pass" ? "var(--accent)" : "var(--text-muted)";
 
   return (
-    <div>
-      <div role="img" aria-label="Circuit boards move along a belt under a camera, which outlines each part and marks faults in red" className="scene-box scene-line">
+    <>
+      <div role="img" aria-label="Circuit boards move along a belt under a camera, which outlines each part and marks faults in red" className="show-scene show-line">
         <InspectionScene request={request} onVerdict={onVerdict} />
       </div>
-      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-4 transition-colors duration-200" style={{ color }}>
+      <div className="show-panel">
+      <p className="text-xl font-semibold font-[family-name:var(--serif)] transition-colors duration-200" style={{ color }}>
         {verdict.phase === "scan" ? "Scanning…" : verdict.phase === "pass" ? "Passed" : "Fault found"}
       </p>
       <p className="text-[15px] leading-relaxed mt-1 min-h-[3.25em] sm:min-h-[1.7em]">
@@ -60,6 +59,7 @@ export default function InspectionDemo() {
         ))}
       </div>
       <p className="text-xs mt-4 text-[var(--text-muted)]">A simulation of how it works, not footage from the factory.</p>
-    </div>
+      </div>
+    </>
   );
 }

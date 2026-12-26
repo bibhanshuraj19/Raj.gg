@@ -1,10 +1,8 @@
-import dynamic from "next/dynamic";
+import { StoryScene } from "@/components/scenes";
 import Link from "next/link";
 import { ReactNode, useRef } from "react";
-import InspectionDemo from "@/components/demos/InspectionDemo";
+import Show from "@/components/Show";
 import { PROJECTS } from "@/data/projects";
-
-const StoryScene = dynamic(() => import("@/components/scenes/StoryScene"), { ssr: false });
 
 const STEPS = [
   {
@@ -45,7 +43,7 @@ export default function Work() {
 
   return (
     <section id="work" className="wrap space">
-      <h2 className="section-title mb-16 lg:mb-24">Work</h2>
+      <h2 className="section-title mb-16 lg:mb-24" data-reveal>Work</h2>
 
       <Job company="Makunai Global" role="AI Engineer and Lead Developer" when="Dec 2025 to Jun 2026">
         <p>
@@ -57,18 +55,18 @@ export default function Work() {
         </p>
       </Job>
 
-      <div id="voice" className="anchor lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-12 mt-8">
+      <div id="voice" className="anchor story">
         <div
           role="img"
-          aria-label="A cloud of ink dots that becomes a microphone, a neural network, a calendar and a sound wave as you scroll"
+          aria-label="A cloud of light that becomes a microphone, a neural network, a calendar and a sound wave as you scroll"
           className="story-stage"
         >
           <StoryScene steps={steps} />
         </div>
-        <div ref={steps} className="relative">
+        <div ref={steps} className="story-steps">
           {STEPS.map((s) => (
-            <article key={s.title} className="min-h-[58svh] lg:min-h-[92svh] flex flex-col justify-center items-start">
-              <h4 className="font-[family-name:var(--serif)] font-semibold text-3xl sm:text-5xl tracking-tight leading-[1.1] mb-4">{s.title}</h4>
+            <article key={s.title}>
+              <h4>{s.title}</h4>
               <p className="body-text sm:text-lg">{s.text}</p>
               {s.link && (
                 <a href={s.link.href} target="_blank" rel="noopener noreferrer" className="link inline-block mt-4 py-1">
@@ -80,23 +78,23 @@ export default function Work() {
         </div>
       </div>
 
-      <div className="space">
-        <Job company="SmartLink Holdings" role="Engineering Intern, Goa" when="May to Jul 2024">
-          <p>{pcb.summary}</p>
-          <p className="mt-4">
+      <div id="vision" className="anchor mt-24 lg:mt-0">
+        <Show id="pcb-inspection">
+          <h3 className="item-title">SmartLink Holdings</h3>
+          <p className="mt-2">Engineering Intern, Goa</p>
+          <p className="text-[var(--text-muted)]">May to Jul 2024</p>
+          <p className="body-text mt-4">{pcb.summary}</p>
+          <p className="body-text mt-3">
             I also built a warehouse inventory system with Python and PostgreSQL. It cut the time spent logging parts by about
             40%.
           </p>
-          <p className="text-base mt-4 text-[var(--text-muted)]" translate="no">
+          <p className="text-[15px] mt-3 text-[var(--text-muted)]" translate="no">
             YOLOv7, OpenCV, Python, PostgreSQL
           </p>
-          <Link href="/projects/pcb-inspection" className="link inline-block mt-4 py-1 text-base text-[var(--text-primary)]">
+          <Link href="/projects/pcb-inspection" className="link inline-block mt-3 py-1">
             How the inspection works
           </Link>
-        </Job>
-        <div className="mt-12 lg:mt-16 max-w-4xl lg:ml-auto">
-          <InspectionDemo />
-        </div>
+        </Show>
       </div>
     </section>
   );

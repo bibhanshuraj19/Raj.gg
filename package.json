@@ -9,23 +9,13 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@fontsource/zen-kaku-gothic-new": "^6.0.0",
     "@fontsource/zen-old-mincho": "^6.0.0",
-    "@headlessui/react": "^1.7.18",
-    "clsx": "^2.1.1",
-    "framer-motion": "^11.3.30",
     "lucide-react": "^0.438.0",
     "next": "^16.2.1",
-    "next-seo": "^6.6.0",
     "react": "^18",
     "react-dom": "^18",
-    "react-fast-marquee": "^1.6.4",
-    "react-intersection-observer": "^9.5.3",
-    "react-responsive-carousel": "^3.2.23",
-    "tailwind-merge": "^2.5.2",
-    "three": "^0.188.0",
-    "typewriter-effect": "^2.21.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.37",

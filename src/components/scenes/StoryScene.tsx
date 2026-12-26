@@ -1,18 +1,19 @@
 import { RefObject } from "react";
 import {
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
   Group,
-  NormalBlending,
   PerspectiveCamera,
   Points,
   Scene,
   ShaderMaterial,
-  WebGLRenderer,
-} from "three";
+} from "@/lib/gl/three";
 import { calendar, microphone, network, speech } from "@/lib/shapes";
 import { GROUND, MOON, MOSS, rgb } from "@/lib/palette";
+import { clamp } from "@/lib/sceneKit";
+import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const SHAPES = [microphone, network, calendar, speech];
@@ -27,8 +28,8 @@ const POSE = [
 const vertexShader = `
   attribute vec4 s0, s1, s2, s3;
   attribute vec3 rnd;
-  uniform float uStep, uT, uPx;
-  varying float vTone, vA;
+  uniform float uStep, uT, uPx, uFocus, uIn;
+  varying float vTone, vA, vSoft;
 
   // Each returns the point's place; tone (white to green) and brightness come out alongside.
   vec3 mic(vec4 a, out float tone, out float lit) {
@@ -83,7 +84,12 @@ const vertexShader = `
     vec3 b = shape(i + 1, t1, l1);
     vec3 p = mix(a, b, k);
     float loose = sin(3.14159 * k);
-    p += (rnd - 0.5) * loose * 1.7;
+    // Between shapes the points travel as a current, not a cloud: each follows the swirl where it is.
+    vec3 q = p * 1.5 + rnd * 0.5;
+    vec3 stream = vec3(sin(q.y * 1.7 + uT * 0.6) + cos(q.z * 1.3), sin(q.z * 1.9 - uT * 0.5) + cos(q.x * 1.5), sin(q.x * 1.6 + uT * 0.4) + cos(q.y * 1.4));
+    p += stream * loose * 0.42 + (rnd - 0.5) * loose * 0.7;
+    // At the very start the points gather out of the dark.
+    p += (normalize(rnd - 0.5) * 2.6 + stream * 0.5) * uIn * uIn;
     float turn = loose * (rnd.y - 0.2) * 1.4;
     p.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * p.xz;
     vTone = mix(t0, t1, k);
@@ -92,24 +98,29 @@ const vertexShader = `
     gl_Position = projectionMatrix * mv;
     float near = smoothstep(-9.0, -4.5, mv.z);
     vA = mix(l0, l1, k) * mix(0.35, 1.0, near);
-    gl_PointSize = uPx * (0.8 + rnd.z * 0.5) * (1.0 + vTone * 0.35) / -mv.z;
+    // Depth of field: what is off the focal plane grows larger and fainter.
+    float blur = min(abs(mv.z + uFocus) * 0.42, 1.6);
+    blur = max(blur - 0.18, 0.0) * step(0.72, rnd.z) * 1.6;
+    vSoft = blur;
+    vA *= (1.0 - uIn * 0.8) / (1.0 + blur * blur * 3.2);
+    gl_PointSize = uPx * (0.7 + rnd.z * 0.6) * (1.0 + vTone * 0.35) * (1.0 + blur * 1.8) / -mv.z;
   }`;
 
 const fragmentShader = `
   uniform vec3 uWhite, uGreen;
-  varying float vTone, vA;
+  varying float vTone, vA, vSoft;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
-    gl_FragColor = vec4(mix(uWhite, uGreen, clamp(vTone, 0.0, 1.0)), min(vA, 1.0) * smoothstep(0.5, 0.3, d));
+    gl_FragColor = vec4(mix(uWhite, uGreen, clamp(vTone, 0.0, 1.0)), min(vA, 1.0) * mix(0.9, 0.68, clamp(vTone, 0.0, 1.0)) * smoothstep(0.5, mix(0.3, 0.1, clamp(vSoft, 0.0, 1.0)), d));
   }`;
 
-function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D {
+function build(stage: Stage, steps: RefObject<HTMLElement>): Scene3D {
   const scene = new Scene();
   scene.background = new Color(GROUND);
   const camera = new PerspectiveCamera(34, 1, 0.1, 40);
   const small = window.innerWidth < 1024;
-  const n = small ? 9000 : 16000;
+  const n = small ? 22000 : 48000;
 
   const geo = new BufferGeometry();
   const rnd = new Float32Array(n * 3).map(() => Math.random());
@@ -122,6 +133,8 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
       uStep: { value: 0 },
       uT: { value: 0 },
       uPx: { value: 1 },
+      uFocus: { value: 7 },
+      uIn: { value: 1 },
       uWhite: { value: rgb(MOON) },
       uGreen: { value: rgb(MOSS) },
     },
@@ -129,7 +142,7 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
     fragmentShader,
     transparent: true,
     depthWrite: false,
-    blending: NormalBlending,
+    blending: AdditiveBlending,
   });
   const cloud = new Points(geo, mat);
   cloud.frustumCulled = false;
@@ -140,7 +153,7 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
   let step = -1;
   let drag: number | null = null;
   let spin = 0;
-  const canvas = renderer.domElement;
+  const canvas = stage.domElement;
   canvas.style.touchAction = "pan-y";
   canvas.style.cursor = "grab";
   const down = (e: PointerEvent) => {
@@ -162,9 +175,9 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
   const readStep = () => {
     const items = steps.current?.children;
     if (!items?.length) return 0;
-    const line = window.innerHeight * (window.innerWidth < 1024 ? 0.74 : 0.52);
+    const line = window.innerHeight * (window.innerWidth < 1024 ? 0.65 : 0.46);
     const mids = Array.from(items, (el) => {
-      const r = el.getBoundingClientRect();
+      const r = (el.firstElementChild ?? el).getBoundingClientRect();
       return r.top + r.height / 2;
     });
     if (line <= mids[0]) return 0;
@@ -183,12 +196,20 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
       const half = Math.tan((camera.fov * Math.PI) / 360);
       camera.position.z = Math.max(3.75 / (2 * half), 4.7 / (2 * half * camera.aspect));
       camera.updateProjectionMatrix();
-      mat.uniforms.uPx.value = Math.max(h, w * 0.8) * renderer.getPixelRatio() * (small ? 0.034 : 0.024);
+      mat.uniforms.uFocus.value = camera.position.z - 0.35;
+      mat.uniforms.uPx.value = Math.max(h, w * 0.8) * stage.getPixelRatio() * (small ? 0.0235 : 0.0165);
     },
-    frame(t, dt) {
+    frame(t, dt, still) {
       const to = readStep();
       step = step < 0 ? to : step + (to - step) * Math.min(1, dt * 6);
       mat.uniforms.uStep.value = step;
+      // Gathers as the stage arrives, and lets go again when it leaves.
+      const gone = still ? 0 : clamp((Math.abs(stage.scroll) - 0.12) / 0.7);
+      mat.uniforms.uIn.value += (gone - mat.uniforms.uIn.value) * (still ? 1 : Math.min(1, dt * 5));
+      // Only the step being told is lit.
+      Array.from(steps.current?.children ?? []).forEach((el, i) => {
+        (el as HTMLElement).style.opacity = still ? "" : clamp(1.25 - Math.abs(step - i) * 2.4, 0.06, 1).toFixed(3);
+      });
       mat.uniforms.uT.value = t;
       if (drag === null) spin *= 1 - Math.min(1, dt * 1.2);
 
@@ -196,8 +217,8 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
       const f = step - i;
       const e = f * f * (3 - 2 * f);
       rig.rotation.x = POSE[i][0] + (POSE[i + 1][0] - POSE[i][0]) * e;
-      rig.rotation.y = POSE[i][1] + (POSE[i + 1][1] - POSE[i][1]) * e + Math.sin(t * 0.45) * 0.22 + spin;
-      renderer.render(scene, camera);
+      rig.rotation.y = -stage.scroll * 0.6 + POSE[i][1] + (POSE[i + 1][1] - POSE[i][1]) * e + Math.sin(t * 0.45) * 0.22 + spin;
+      stage.render(scene, camera);
     },
     dispose() {
       canvas.removeEventListener("pointerdown", down);
@@ -212,7 +233,7 @@ function build(renderer: WebGLRenderer, steps: RefObject<HTMLElement>): Scene3D 
 
 /** One cloud of points that becomes each step of the story as the reader scrolls. */
 export default function StoryScene({ steps }: { steps: RefObject<HTMLElement> }) {
-  const { ref, ready, failed } = useScene((r) => build(r, steps));
+  const { ref, ready, failed } = useScene((s) => build(s, steps));
   // Without WebGL the stage is hidden (see .story-stage) and the text stands on its own.
   if (failed) return <span data-no-3d />;
   return <div ref={ref} className="w-full h-full transition-opacity duration-1000" style={{ opacity: ready ? 1 : 0 }} />;

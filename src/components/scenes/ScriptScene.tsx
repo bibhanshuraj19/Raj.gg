@@ -17,10 +17,10 @@ import {
   ShaderMaterial,
   SphereGeometry,
   Vector3,
-  WebGLRenderer,
-} from "three";
-import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix } from "@/lib/sceneKit";
+} from "@/lib/gl/three";
+import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix, pond } from "@/lib/sceneKit";
 import { glsl, INK, MOON, MOSS, PAPER } from "@/lib/palette";
+import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const R = 1.12;
@@ -30,13 +30,14 @@ const W = 0.96;
 const H = 0.62;
 
 /** A globe of web pages. The useful ones light up and drop into the frames of a video script. */
-function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
+function build(stage: Stage, input: { current: Input }): Scene3D {
   const scene = new Scene();
   scene.background = new Color(BG);
   const camera = new PerspectiveCamera(31, 1, 0.1, 50);
   const rig = new Group();
   scene.add(rig);
-  const grip = handle(renderer.domElement, 0.18);
+  const grip = handle(stage, { reach: 0.18, rise: 2.6 });
+  const water = pond(stage, scene, -1.42, { size: 5 });
   const labels = input.current.labels;
   const count = labels.length;
 
@@ -184,7 +185,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
     written.position.z = -0.004;
     group.add(blank, written);
     rig.add(group);
-    return { group, off, k: 0, lift: 0 };
+    return { group, off, k: 0, lift: 0, down: false };
   });
 
   // What each source found, flying down to its frame.
@@ -220,7 +221,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       const z = fit(camera, w, h, narrow ? 5.35 : 6.1, 3.55);
       camera.position.set(0, 0.25, z + 0.4);
       camera.lookAt(0, 0.05, 0);
-      dotMat.uniforms.uPx.value = h * renderer.getPixelRatio() * 0.05;
+      dotMat.uniforms.uPx.value = h * stage.getPixelRatio() * 0.05;
     },
     frame(t, dt, still) {
       const { phase, id } = input.current;
@@ -265,6 +266,8 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
 
       cards.forEach((c, i) => {
         const landed = i < filled && (drops[i].clock > 0.62 || still);
+        if (landed && !c.down && !still) water.drop(c.group.position.x, c.group.position.z, 0.9);
+        c.down = landed;
         c.k += ((landed ? 1 : 0) - c.k) * (still ? 1 : Math.min(1, dt * 6));
         const near = done && !still ? Math.exp(-((headAt - c.off) ** 2) * 5) * playing : 0;
         c.lift += (near - c.lift) * Math.min(1, dt * 8);
@@ -297,8 +300,8 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         d.drop.scale.setScalar(mix(0.7, 1.5, Math.sin(Math.PI * k)));
       });
 
-      grip.apply(rig, dt, 0, 0);
-      renderer.render(scene, camera);
+      grip.apply(rig, dt, 0, 0, still);
+      water.render(camera, t);
     },
     dispose() {
       grip.dispose();

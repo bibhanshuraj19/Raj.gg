@@ -11,7 +11,7 @@ const config: Config = {
         sans: ["'Zen Kaku Gothic New'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         display: ["'Zen Kaku Gothic New'", "sans-serif"],
         label: ["'Zen Kaku Gothic New'", "sans-serif"],
-        mono: ["'JetBrains Mono Variable'", "Menlo", "monospace"],
+        mono: ["'JetBrains Mono'", "Menlo", "monospace"],
       },
       colors: {
         surface: {

@@ -11,26 +11,21 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  NeutralToneMapping,
   Object3D,
-  Path,
-  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PointLight,
   RepeatWrapping,
   Scene,
   ShaderMaterial,
-  Shape,
-  ShapeGeometry,
   SphereGeometry,
   SpotLight,
   TorusGeometry,
-  WebGLRenderer,
-} from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix, random, studio } from "@/lib/sceneKit";
+} from "@/lib/gl/three";
+import { frame as outline, merge, roundedBox } from "@/lib/gl/geometry";
+import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix, random } from "@/lib/sceneKit";
 import { MOSS, SHU } from "@/lib/palette";
+import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 export type Fault = "none" | "missing" | "bridge" | "shifted";
@@ -157,32 +152,17 @@ function artwork(ctx: CanvasRenderingContext2D) {
   }
 }
 
-/** A flat rectangular outline, lying on the board. */
-function outline(w: number, d: number, line: number) {
-  const s = new Shape();
-  s.moveTo(-w / 2, -d / 2).lineTo(w / 2, -d / 2).lineTo(w / 2, d / 2).lineTo(-w / 2, d / 2).closePath();
-  const h = new Path();
-  const a = w / 2 - line;
-  const b = d / 2 - line;
-  h.moveTo(-a, -b).lineTo(-a, b).lineTo(a, b).lineTo(a, -b).closePath();
-  s.holes.push(h);
-  return new ShapeGeometry(s).rotateX(-Math.PI / 2);
-}
-
 /** Circuit boards ride a belt under a camera. The inset is what that camera really sees. */
-function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObject<HTMLDivElement>): Scene3D {
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
+function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDivElement>): Scene3D {
+  stage.shadows = true;
   const scene = new Scene();
   scene.background = new Color(BG);
-  const endStudio = studio(renderer, scene, 0.62);
+  scene.environmentIntensity = 0.62;
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
   camera.layers.enable(MACHINE);
   const rig = new Group();
   scene.add(rig);
-  const grip = handle(renderer.domElement, 0.16);
+  const grip = handle(stage, { reach: 0.16, swing: 0.5 });
   const machine = (o: Object3D) => {
     o.traverse((x) => x.layers.set(MACHINE));
     return o;
@@ -216,7 +196,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   post.position.set(0, 0.95, -0.98);
   const arm = new Mesh(new BoxGeometry(0.09, 0.09, 1.1), metal("#7d847f"));
   arm.position.set(0, 1.98, -0.48);
-  const body = new Mesh(new BoxGeometry(0.34, 0.3, 0.3), metal("#565d59", 0.3));
+  const body = new Mesh(roundedBox(0.34, 0.3, 0.3, 3, 0.04), metal("#565d59", 0.3));
   body.position.y = 1.85;
   const lens = new Mesh(new CylinderGeometry(0.1, 0.115, 0.18, 36), metal("#2a2e2c", 0.15));
   lens.position.y = 1.65;
@@ -294,7 +274,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
         if (four) list.push(new BoxGeometry(0.06, 0.02, pitch * 0.48).translate(s * (w / 2 + 0.024), 0.012, o));
       });
     }
-    return mergeGeometries(list);
+    return merge(list);
   };
   const geo = {
     base: new BoxGeometry(BW, 0.05, BD),
@@ -307,11 +287,11 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
     can: new CylinderGeometry(0.066, 0.066, 0.14, 28),
     lid: new CylinderGeometry(0.058, 0.058, 0.006, 28),
     foot: new CylinderGeometry(0.072, 0.072, 0.03, 28),
-    coil: new BoxGeometry(0.18, 0.08, 0.16),
-    plug: new BoxGeometry(0.11, 0.12, 0.5),
+    coil: roundedBox(0.18, 0.08, 0.16, 3, 0.018),
+    plug: roundedBox(0.11, 0.12, 0.5, 2, 0.01),
     slot: new BoxGeometry(0.05, 0.02, 0.42),
-    res: mergeGeometries(RESISTORS.map((p) => new BoxGeometry(0.036, 0.02, 0.034).translate(p.x, 0.012, p.z))),
-    caps: mergeGeometries(
+    res: merge(RESISTORS.map((p) => new BoxGeometry(0.036, 0.02, 0.034).translate(p.x, 0.012, p.z))),
+    caps: merge(
       RESISTORS.flatMap((p) => [-1, 1].map((s) => new BoxGeometry(0.014, 0.022, 0.036).translate(p.x + s * 0.024, 0.012, p.z)))
     ),
     blob: new SphereGeometry(1, 20, 14),
@@ -458,7 +438,6 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   let told = "";
   let travel = 0;
   let inset = { x: 0, y: 0, w: 0, h: 0 };
-  let height = 1;
   const tell = (phase: Verdict["phase"], fault: Fault) => {
     const key = `${phase}${fault}${phase === "scan" ? travel : ""}`;
     if (key === told) return;
@@ -468,7 +447,6 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
 
   return {
     resize(w, h) {
-      height = h;
       const narrow = w / h < 1.45;
       const z = fit(camera, w, h, narrow ? 4.5 : 5.3, 3.65);
       camera.position.set(narrow ? -0.25 : 0.1, z * 0.52, z * 0.88);
@@ -559,26 +537,14 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
       signal.intensity += ((judged ? (bad ? 2 : 1.2) : 0) - signal.intensity) * Math.min(1, dt * 8);
       coneMat.uniforms.uA.value = mode === "scan" ? 0.2 : 0.09;
 
-      grip.apply(rig, dt, 0, Math.sin(t * 0.3) * 0.07);
-      renderer.shadowMap.needsUpdate = true;
-      scene.background = new Color(BG);
-      renderer.render(scene, camera);
+      grip.apply(rig, dt, 0, Math.sin(t * 0.3) * 0.07, still);
+      stage.render(scene, camera);
 
-      if (inset.w > 4) {
-        const y = height - inset.y - inset.h;
-        renderer.setScissorTest(true);
-        renderer.setScissor(inset.x, y, inset.w, inset.h);
-        renderer.setViewport(inset.x, y, inset.w, inset.h);
-        scene.background = feedBack;
-        renderer.render(scene, eye);
-        renderer.setScissorTest(false);
-        const box = renderer.domElement;
-        renderer.setViewport(0, 0, box.clientWidth, box.clientHeight);
-      }
+      // What the camera over the belt sees.
+      if (inset.w > 4) stage.render(scene, eye, { inset, background: feedBack });
     },
     dispose() {
       grip.dispose();
-      endStudio();
       [boardMap, beltMap, ...Object.values(tags)].forEach((x) => x.dispose());
       disposeAll(scene);
     },

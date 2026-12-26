@@ -21,10 +21,10 @@ import {
   ShaderMaterial,
   SphereGeometry,
   Vector3,
-  WebGLRenderer,
-} from "three";
-import { BG, disposeAll, drawn, ease, fit, handle, mix, random, sheet } from "@/lib/sceneKit";
+} from "@/lib/gl/three";
+import { BG, disposeAll, drawn, ease, fit, handle, mix, pond, random, sheet } from "@/lib/sceneKit";
 import { glsl, MOON, MOSS, rgb, SHU, STONE } from "@/lib/palette";
+import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const DOME = 1.62;
@@ -59,13 +59,14 @@ function honeycomb(radius: number, detail: number) {
 }
 
 /** A question flies at a shield around the papers. On topic it gets in, off topic it bounces off. */
-function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
+function build(stage: Stage, input: { current: Input }): Scene3D {
   const scene = new Scene();
   scene.background = new Color(BG);
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
   const rig = new Group();
   scene.add(rig);
-  const grip = handle(renderer.domElement, 0.2);
+  const grip = handle(stage, { reach: 0.2, rise: 3 });
+  const water = pond(stage, scene, -1.95, { size: 5.4, x: 0.6 });
   const dome = new Group();
   dome.position.copy(CENTER);
   rig.add(dome);
@@ -220,7 +221,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
       const z = fit(camera, w, h, 6.1, 3.7);
       camera.position.set(0, 0.5, z);
       camera.lookAt(0, 0, 0);
-      trailMat.uniforms.uPx.value = h * renderer.getPixelRatio() * 0.5;
+      trailMat.uniforms.uPx.value = h * stage.getPixelRatio() * 0.5;
     },
     frame(t, dt, still) {
       const { phase, n, id } = input.current;
@@ -236,6 +237,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
           shieldUniforms.uHit.value.copy(path.hit).sub(CENTER);
           shieldUniforms.uC.value = COLORS[phase].toArray();
           shieldUniforms.uBlock.value = phase === "blocked" ? 1 : 0;
+          water.drop(CENTER.x + path.hit.x * 0.3, 0.3, 0.9);
           const goal = path.rest.clone().sub(CENTER);
           nearest = papers
             .map((x, i) => ({ i, d: x.at.distanceTo(goal) }))
@@ -309,9 +311,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
 
       dome.rotation.y = 0;
       shieldLines.rotation.y = t * 0.03;
-      grip.apply(rig, dt, 0, Math.sin(t * 0.35) * 0.14);
+      grip.apply(rig, dt, 0, Math.sin(t * 0.35) * 0.14, still);
       halo.quaternion.copy(rig.quaternion).invert();
-      renderer.render(scene, camera);
+      water.render(camera, t);
     },
     dispose() {
       grip.dispose();

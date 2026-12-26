@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
-import dynamic from "next/dynamic";
-
-const LibraryScene = dynamic(() => import("@/components/scenes/LibraryScene"), { ssr: false });
+import { useSeen } from "@/lib/useSeen";
+import { LibraryScene } from "@/components/scenes";
 
 /*
  * A spiral of documents. Ask something and the matching pages come forward,
@@ -55,7 +53,7 @@ export default function RetrievalDemo() {
   const [focus, setFocus] = useState<string | null>(null);
   const run = useRef(0);
   const box = useRef<HTMLDivElement>(null);
-  const seen = useInView(box, { once: true, amount: 0.45 });
+  const seen = useSeen(box, 0.45);
 
   const ask = useCallback(async (i: number) => {
     const id = ++run.current;
@@ -109,12 +107,12 @@ export default function RetrievalDemo() {
   const { claims } = QUESTIONS[picked];
 
   return (
-    <div ref={box}>
-      <div role="img" aria-label="A spiral of documents. The ones that answer the question come forward" className="scene-box scene-tall">
+    <>
+      <div ref={box} role="img" aria-label="A spiral of documents. The ones that answer the question come forward" className="show-scene">
         <LibraryScene phase={phase} titles={titles[picked]} focus={focus} />
       </div>
 
-      <div className="mt-5">
+      <div className="show-panel">
         <p className="text-xl font-semibold font-[family-name:var(--serif)] mb-2">{QUESTIONS[picked].q}</p>
         <div className="min-h-[184px] sm:min-h-[132px] text-[15px] leading-relaxed" aria-live="polite" aria-busy={phase !== "done"}>
           {phase === "search" && <p style={{ color: "var(--text-muted)" }}>Searching the documents…</p>}
@@ -155,6 +153,6 @@ export default function RetrievalDemo() {
           Tap a sentence to see its page, or drag the documents to spin them. Sample answers.
         </p>
       </div>
-    </div>
+    </>
   );
 }

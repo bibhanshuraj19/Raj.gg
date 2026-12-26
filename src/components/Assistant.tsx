@@ -1,11 +1,16 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
-import dynamic from "next/dynamic";
-import type { VoiceState } from "@/components/scenes/SandGarden";
+import { Garden } from "@/components/scenes";
+import type { VoiceState } from "@/components/scenes/Garden";
 import { Answer, findAnswer, SUGGESTIONS } from "@/data/answers";
 import { createRecognizer, Recognizer, speak, stopSpeaking } from "@/lib/speech";
 
-const SandGarden = dynamic(() => import("@/components/scenes/SandGarden"), { ssr: false });
+/* One name for each stone, largest first. */
+const FIELDS = [
+  { name: "Voice agents", text: "They listen, think and answer", href: "#voice" },
+  { name: "Retrieval", text: "Answers with sources", href: "#projects" },
+  { name: "Computer vision", text: "Faults found on camera", href: "#vision" },
+];
 
 const MIC_ERRORS: Record<string, string> = {
   "not-allowed": "The microphone is blocked. Allow it in your browser, or type your question.",
@@ -23,6 +28,8 @@ export default function Assistant() {
   const [sound, setSound] = useState(false);
   const [canListen, setCanListen] = useState(false);
   const run = useRef(0);
+  const words = useRef(0);
+  const names = useRef<HTMLElement>(null);
   const mic = useRef<Recognizer | null>(null);
 
   const stop = useCallback(() => {
@@ -61,11 +68,12 @@ export default function Assistant() {
 
     setState("speaking");
     const voice = aloud ? speak(found.text) : Promise.resolve();
-    const words = found.text.split(" ");
+    const said = found.text.split(" ");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    for (let i = still ? words.length : 1; i <= words.length; i++) {
+    for (let i = still ? said.length : 1; i <= said.length; i++) {
       if (!alive()) return;
-      setShown(words.slice(0, i).join(" "));
+      setShown(said.slice(0, i).join(" "));
+      words.current++;
       await new Promise((r) => setTimeout(r, aloud ? 230 : 75));
     }
     await voice;
@@ -124,10 +132,18 @@ export default function Assistant() {
   return (
     <>
       <div role="img" aria-label="A garden of raked sand around three stones. The rings ripple when the assistant speaks" className="hero-garden">
-        <SandGarden state={state} />
+        <Garden state={state} words={words} names={names} />
       </div>
+      <nav ref={names} aria-label="What I work on" className="hero-map">
+        {FIELDS.map((f) => (
+          <a key={f.name} href={f.href}>
+            <b>{f.name}</b>
+            <span>{f.text}</span>
+          </a>
+        ))}
+      </nav>
       <div className="hero-ask">
-      <div className="min-h-[136px] text-[15px] leading-relaxed">
+      <div className="hero-answer">
         {question && <p style={{ color: "var(--text-muted)" }}>{question}</p>}
         {state === "listening" && !question && <p style={{ color: "var(--accent)" }}>Listening…</p>}
         <p aria-hidden={!finished}>{shown}</p>
@@ -145,7 +161,7 @@ export default function Assistant() {
           </p>
         )}
         {!question && !answer && !notice && state === "idle" && (
-          <div className="flex flex-col items-start">
+          <div className="hero-suggest">
             {SUGGESTIONS.map((s) => (
               <button key={s} type="button" className="suggestion" onClick={() => ask(s, sound)}>
                 {s}
@@ -155,7 +171,7 @@ export default function Assistant() {
         )}
       </div>
 
-      <form onSubmit={submit} className="ask-bar mt-3">
+      <form onSubmit={submit} className="ask-bar">
         <input
           name="question"
           value={draft}

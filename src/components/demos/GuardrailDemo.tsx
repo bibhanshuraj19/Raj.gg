@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
-import dynamic from "next/dynamic";
-
-const ShieldScene = dynamic(() => import("@/components/scenes/ShieldScene"), { ssr: false });
+import { useSeen } from "@/lib/useSeen";
+import { ShieldScene } from "@/components/scenes";
 
 interface Item {
   q: string;
@@ -35,7 +33,7 @@ export default function GuardrailDemo() {
   const [done, setDone] = useState(false);
   const run = useRef(0);
   const box = useRef<HTMLDivElement>(null);
-  const seen = useInView(box, { once: true, amount: 0.5 });
+  const seen = useSeen(box, 0.5);
 
   const ask = useCallback(async (i: number) => {
     const id = ++run.current;
@@ -78,15 +76,16 @@ export default function GuardrailDemo() {
   const blocked = phase === "blocked";
 
   return (
-    <div ref={box}>
-      <div role="img" aria-label="A question flies at a shield around the research papers" className="scene-box">
+    <>
+      <div ref={box} role="img" aria-label="A question flies at a shield around the research papers" className="show-scene">
         <ShieldScene phase={phase} n={n} id={asked} />
       </div>
-      <p className="text-center text-sm mt-1 transition-colors duration-300" style={{ color: blocked ? "var(--fault)" : phase === "passed" ? "var(--accent)" : "var(--text-muted)" }}>
+      <div className="show-panel">
+      <p className="text-sm transition-colors duration-300" style={{ color: blocked ? "var(--fault)" : phase === "passed" ? "var(--accent)" : "var(--text-muted)" }}>
         {blocked ? "Off topic, so the guardrail stops it" : phase === "passed" ? "On topic, so it reaches the papers" : "Checking the question…"}
       </p>
 
-      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-6">{ITEMS[n].q}</p>
+      <p className="text-xl font-semibold font-[family-name:var(--serif)] mt-3">{ITEMS[n].q}</p>
       <p className="text-[15px] leading-relaxed mt-2 min-h-[100px] sm:min-h-[52px] text-[var(--text-secondary)]" aria-live="polite" aria-busy={!done}>
         {text}
       </p>
@@ -98,12 +97,13 @@ export default function GuardrailDemo() {
               <dt className="text-sm text-[var(--text-muted)]">{name}</dt>
               <dd className="flex gap-[3px] mt-2" aria-label={`${score} out of 10`}>
                 {Array.from({ length: 10 }, (_, i) => (
-                  <motion.span
+                  <span
                     key={i}
                     className="h-3 flex-1 rounded-[1px]"
-                    initial={false}
-                    animate={{ backgroundColor: done && i < score ? "#a6bb7b" : "#343b38" }}
-                    transition={{ duration: 0.15, delay: done ? i * 0.05 : 0 }}
+                    style={{
+                      background: done && i < score ? "var(--accent)" : "var(--border-hover)",
+                      transition: `background-color 0.15s ${done ? i * 0.05 : 0}s`,
+                    }}
                   />
                 ))}
               </dd>
@@ -111,7 +111,7 @@ export default function GuardrailDemo() {
           ))}
       </dl>
 
-      <div className="flex flex-col items-start mt-5 border-t border-[var(--border)] pt-3">
+      <div className="flex flex-col items-start mt-4">
         {ITEMS.map((x, i) => (
           <button key={x.q} type="button" aria-pressed={i === n} onClick={() => ask(i)} className="suggestion aria-pressed:text-[var(--accent)]">
             {x.q}
@@ -119,6 +119,7 @@ export default function GuardrailDemo() {
         ))}
       </div>
       <p className="text-xs mt-3 text-[var(--text-muted)]">Sample questions, answers and scores.</p>
-    </div>
+      </div>
+    </>
   );
 }
