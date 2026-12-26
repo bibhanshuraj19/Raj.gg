@@ -102,7 +102,7 @@ export default function GuardrailDemo() {
                     key={i}
                     className="h-3 flex-1 rounded-[1px]"
                     initial={false}
-                    animate={{ backgroundColor: done && i < score ? "#4d6135" : "#c8cabf" }}
+                    animate={{ backgroundColor: done && i < score ? "#a6bb7b" : "#343b38" }}
                     transition={{ duration: 0.15, delay: done ? i * 0.05 : 0 }}
                   />
                 ))}

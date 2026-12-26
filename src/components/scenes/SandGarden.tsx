@@ -18,7 +18,7 @@ import {
 } from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { disposeAll } from "@/lib/sceneKit";
-import { glsl, SAND } from "@/lib/palette";
+import { glsl, GROUND } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 export type VoiceState = "idle" | "listening" | "thinking" | "speaking";
@@ -52,7 +52,7 @@ const NOISE = `
 /** A field of raked sand around three stones. The rings around the stones are the assistant's voice. */
 function build(renderer: WebGLRenderer, state: { current: VoiceState }): Scene3D {
   const scene = new Scene();
-  scene.background = new Color(SAND);
+  scene.background = new Color(GROUND);
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);
 
   // What the visitor has raked. Red is the groove height, green is how much it replaces the pattern.
@@ -136,7 +136,12 @@ function build(renderer: WebGLRenderer, state: { current: VoiceState }): Scene3D
         vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
         vec3 sun = vec3(${SUN.toArray().map((x) => x.toFixed(4)).join(", ")});
         float light = dot(n, sun) / sun.y;
-        float shade = clamp(mix(1.0, light, 0.27), 0.62, 1.065);
+        float up = clamp(light - 1.0, -1.0, 1.7);
+        // Moonlight lies on the garden and catches one side of every ridge.
+        vec3 moon = vec3(0.70, 0.74, 0.71);
+        vec3 c = ${glsl(GROUND)} + moon * open * (0.15 + 0.58 * max(up, 0.0));
+        c *= 1.0 + 0.62 * min(up, 0.0);
+        float shade = 1.0;
 
         // Shadows that the stones throw, long and soft.
         vec4 s[3]; s[0] = ${stones[0]}; s[1] = ${stones[1]}; s[2] = ${stones[2]};
@@ -148,12 +153,13 @@ function build(renderer: WebGLRenderer, state: { current: VoiceState }): Scene3D
           float along = clamp(dot(d, throwDir), 0.0, len);
           float k = along / len;
           float away = length(d - throwDir * along) - s[i].z * mix(0.96, 0.55, k);
-          shade *= 1.0 - 0.36 * smoothstep(mix(0.05, 0.3, k), mix(-0.06, -0.2, k), away) * (1.0 - k * 0.45);
+          shade *= 1.0 - 0.72 * smoothstep(mix(0.05, 0.3, k), mix(-0.06, -0.2, k), away) * (1.0 - k * 0.45);
           float touch = length(d) - s[i].z;
-          shade *= 1.0 - 0.3 * exp(-max(touch, 0.0) * 13.0);
+          shade *= 1.0 - 0.5 * exp(-max(touch, 0.0) * 13.0);
         }
-        float grain = (hash(vec3(floor(vP * 230.0), 1.0)) - 0.5) * 0.05 * open;
-        gl_FragColor = vec4(${glsl(SAND)} * (shade + grain), 1.0);
+        float grain = (hash(vec3(floor(vP * 230.0), 1.0)) - 0.5) * 0.3 * open;
+        // Shadows only darken sand that the moon reaches, so the page around it stays even.
+        gl_FragColor = vec4(c * mix(1.0, shade, smoothstep(0.0, 0.35, open)) * (1.0 + grain), 1.0);
       }`,
   });
   scene.add(new Mesh(new PlaneGeometry(FIELD * 2.4, FIELD * 2).rotateX(-Math.PI / 2), sand));
@@ -174,8 +180,8 @@ function build(renderer: WebGLRenderer, state: { current: VoiceState }): Scene3D
         float damp = smoothstep(0.42, 0.66, big + n.y * 0.16 - vW.y * 0.24 + (g - 0.5) * 0.35);
         vec3 moss = mix(vec3(0.19, 0.235, 0.13), vec3(0.4, 0.45, 0.25), noise(vL * 42.0));
         vec3 base = mix(rock, moss, damp * smoothstep(-0.2, 0.35, n.y));
-        vec3 c = base * (0.34 + 0.42 * sky + 1.05 * lit);
-        c += vec3(0.89, 0.9, 0.87) * 0.07 * pow(1.0 - max(dot(n, normalize(cameraPosition - vW)), 0.0), 3.0);
+        vec3 c = base * (vec3(0.2, 0.22, 0.225) + 0.3 * sky + vec3(1.2, 1.28, 1.24) * lit);
+        c += vec3(0.7, 0.78, 0.74) * 0.26 * pow(1.0 - max(dot(n, normalize(cameraPosition - vW)), 0.0), 3.0);
         c *= smoothstep(-0.03, 0.16, vW.y) * 0.45 + 0.55;
         gl_FragColor = vec4(c, 1.0);
       }`,

@@ -24,7 +24,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { BG, disposeAll, drawn, ease, fit, handle, mix, random, sheet } from "@/lib/sceneKit";
-import { glsl, INK, MOSS, SHU, STONE } from "@/lib/palette";
+import { glsl, MOON, MOSS, rgb, SHU, STONE } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 const DOME = 1.62;
@@ -73,7 +73,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   const shieldUniforms = {
     uHit: { value: new Vector3(-1, 0, 0) },
     uAge: { value: 9 },
-    uC: { value: new Color(MOSS).toArray() },
+    uC: { value: rgb(MOSS) },
     uT: { value: 0 },
     uBlock: { value: 0 },
   };
@@ -161,7 +161,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
 
   // The question itself: a bright core, a halo and a trail.
   const ball = new Group();
-  const coreMat = new MeshBasicMaterial({ color: INK, toneMapped: false });
+  const coreMat = new MeshBasicMaterial({ color: MOON, toneMapped: false });
   ball.add(new Mesh(new SphereGeometry(0.095, 32, 24), coreMat));
   const haloMat = new MeshBasicMaterial({
     transparent: true,
@@ -196,10 +196,10 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
   trail.frustumCulled = false;
   rig.add(trail);
 
-  const COLORS = { ask: new Color(INK), gate: new Color(INK), passed: new Color(MOSS), blocked: new Color(SHU) };
-  const tint = new Color(INK);
+  const COLORS = { ask: new Color(MOON), gate: new Color(MOON), passed: new Color(MOSS), blocked: new Color(SHU) };
+  const tint = new Color(MOON);
   const white = new Color("#ffffff");
-  const sand = new Color(BG);
+  const night = new Color(BG);
   const m = new Matrix4();
   const q = new Quaternion();
   const s = new Vector3();
@@ -288,7 +288,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }): Scene3D {
         s.setScalar(1 + x.glow * 0.5);
         sheets.setMatrixAt(i, m.compose(x.world, q, s));
         const far = 1 - (x.at.z + 1.2) / 2.4;
-        sheets.setColorAt(i, paint.copy(white).lerp(sand, Math.min(0.8, far * 0.4 + linked * 0.3)).lerp(lit, x.glow));
+        sheets.setColorAt(i, paint.copy(white).lerp(night, Math.min(0.88, 0.3 + far * 0.45 + linked * 0.25)).lerp(lit, x.glow));
       });
       sheets.instanceMatrix.needsUpdate = true;
       if (sheets.instanceColor) sheets.instanceColor.needsUpdate = true;

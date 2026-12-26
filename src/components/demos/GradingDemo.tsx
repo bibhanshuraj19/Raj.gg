@@ -103,7 +103,7 @@ export default function GradingDemo() {
               <dd className="h-[3px] rounded-full" style={{ background: "var(--border-hover)" }} aria-hidden>
                 <motion.div
                   className="h-full rounded-full origin-left"
-                  style={{ background: score < 7 ? "#a87a1f" : "var(--accent)" }}
+                  style={{ background: score < 7 ? "#d9a94e" : "var(--accent)" }}
                   initial={false}
                   animate={{ scaleX: done ? score / 10 : 0 }}
                   transition={{ duration: done ? 0.7 : 0.2, delay: done ? i * 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}

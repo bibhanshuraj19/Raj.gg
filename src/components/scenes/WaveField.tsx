@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, Group, PerspectiveCamera, Points, Scene, ShaderMaterial, WebGLRenderer } from "three";
 import { BG } from "@/lib/sceneKit";
-import { glsl, INK, MOSS } from "@/lib/palette";
+import { glsl, MOON, MOSS } from "@/lib/palette";
 import { Scene3D, useScene } from "@/lib/useScene";
 
 /** A calm sea of points that swells where the pointer or finger is. */
@@ -34,7 +34,7 @@ function build(renderer: WebGLRenderer): Scene3D {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uPx * (1.0 + vK * 0.8) / -mv.z;
       }`,
-    fragmentShader: `varying float vK, vA; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(mix(${glsl(INK)}, ${glsl(MOSS)}, vK), vA); }`,
+    fragmentShader: `varying float vK, vA; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(mix(${glsl(MOON)}, ${glsl(MOSS)}, vK), vA); }`,
   });
   const cloud = new Points(geo, mat);
   cloud.frustumCulled = false;

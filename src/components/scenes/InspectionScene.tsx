@@ -191,9 +191,9 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
 
   // The belt.
   const beltMap: CanvasTexture = drawn(128, 64, (ctx) => {
-    ctx.fillStyle = "#a4a89f";
+    ctx.fillStyle = "#343a37";
     ctx.fillRect(0, 0, 128, 64);
-    ctx.fillStyle = "#969a91";
+    ctx.fillStyle = "#444b47";
     ctx.fillRect(0, 0, 10, 64);
   });
   beltMap.wrapS = RepeatWrapping;
@@ -203,7 +203,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   belt.receiveShadow = true;
   rig.add(belt);
   [-1, 1].forEach((s) => {
-    const rail = new Mesh(new BoxGeometry(12, 0.16, 0.06), metal("#4b4f4d", 0.35));
+    const rail = new Mesh(new BoxGeometry(12, 0.16, 0.06), metal("#8a918c", 0.35));
     rail.position.set(0, -0.03, s * 0.79);
     rig.add(rail);
   });
@@ -212,13 +212,13 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   const gantry = new Group();
   gantry.position.x = STATION;
   const EYE = 1.62;
-  const post = new Mesh(new BoxGeometry(0.09, 2.15, 0.09), metal("#3a3d3b"));
+  const post = new Mesh(new BoxGeometry(0.09, 2.15, 0.09), metal("#7d847f"));
   post.position.set(0, 0.95, -0.98);
-  const arm = new Mesh(new BoxGeometry(0.09, 0.09, 1.1), metal("#3a3d3b"));
+  const arm = new Mesh(new BoxGeometry(0.09, 0.09, 1.1), metal("#7d847f"));
   arm.position.set(0, 1.98, -0.48);
-  const body = new Mesh(new BoxGeometry(0.34, 0.3, 0.3), metal("#202322", 0.3));
+  const body = new Mesh(new BoxGeometry(0.34, 0.3, 0.3), metal("#565d59", 0.3));
   body.position.y = 1.85;
-  const lens = new Mesh(new CylinderGeometry(0.1, 0.115, 0.18, 36), metal("#0d0d0d", 0.15));
+  const lens = new Mesh(new CylinderGeometry(0.1, 0.115, 0.18, 36), metal("#2a2e2c", 0.15));
   lens.position.y = 1.65;
   const halo = new MeshBasicMaterial({ color: "#eafff6", toneMapped: false });
   const ring = new Mesh(new TorusGeometry(0.19, 0.022, 12, 48), halo);
@@ -236,7 +236,7 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
   const cone = new Mesh(new CylinderGeometry(0.16, 1, 1.5, 4, 1, true).rotateY(Math.PI / 4), coneMat);
   cone.scale.set(1.12, 1, 0.8);
   cone.position.y = 0.8;
-  const lampMat = new MeshBasicMaterial({ color: "#a9ada2", toneMapped: false });
+  const lampMat = new MeshBasicMaterial({ color: "#59605b", toneMapped: false });
   const lamp = new Mesh(new CylinderGeometry(0.05, 0.05, 0.16, 20), lampMat);
   lamp.position.set(0, 2.14, -0.98);
   gantry.add(post, arm, body, lens, ring, cone, lamp);
@@ -553,11 +553,11 @@ function build(renderer: WebGLRenderer, input: { current: Input }, frame: RefObj
       const judged = mode === "scan" && sweep >= 1;
       const bad = now.fault !== "none";
       if (mode === "scan") tell(judged ? (bad ? "fail" : "pass") : "scan", judged ? now.fault : "none");
-      const tint = judged ? (bad ? SHU : MOSS) : "#a9ada2";
+      const tint = judged ? (bad ? SHU : MOSS) : "#59605b";
       lampMat.color.set(tint);
       signal.color.set(bad ? SHU : MOSS);
       signal.intensity += ((judged ? (bad ? 2 : 1.2) : 0) - signal.intensity) * Math.min(1, dt * 8);
-      coneMat.uniforms.uA.value = mode === "scan" ? 0.42 : 0.2;
+      coneMat.uniforms.uA.value = mode === "scan" ? 0.2 : 0.09;
 
       grip.apply(rig, dt, 0, Math.sin(t * 0.3) * 0.07);
       renderer.shadowMap.needsUpdate = true;
