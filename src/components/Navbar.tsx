@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 
 const LINKS = [
   { label: "Voice", id: "voice" },
-  { label: "Research", id: "research" },
   { label: "Projects", id: "projects" },
   { label: "About", id: "about" },
   { label: "Skills", id: "skills" },
