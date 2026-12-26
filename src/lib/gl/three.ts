@@ -47,10 +47,7 @@ export type { Texture } from "three/src/textures/Texture.js";
 export {
   AdditiveBlending,
   BackSide,
-  CustomBlending,
   DoubleSide,
-  MaxEquation,
-  MinEquation,
   RepeatWrapping,
   SRGBColorSpace,
 } from "three/src/constants.js";

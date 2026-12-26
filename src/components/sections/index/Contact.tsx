@@ -1,5 +1,5 @@
-import { EnsoScene } from "@/components/scenes";
 import { useState } from "react";
+import RakedLine from "@/components/RakedLine";
 
 const EMAIL = "rajbibhanshu19@gmail.com";
 
@@ -25,14 +25,11 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="finale">
-      <div className="finale-ring">
-        <EnsoScene />
-      </div>
-      <div className="finale-words">
-        <h2>Say hello</h2>
-        <p>Have a project or a role in mind?</p>
-        <a href={`mailto:${EMAIL}`} className="link finale-mail" translate="no">
+    <section id="contact" className="wrap space pb-10">
+      <h2 className="section-title">Say hello</h2>
+      <p className="section-lead">Have a project or a role in mind?</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-6 mb-14">
+        <a href={`mailto:${EMAIL}`} className="link email" translate="no">
           {EMAIL}
         </a>
         <button type="button" className="pill" onClick={copy}>
@@ -40,7 +37,8 @@ export default function Contact() {
         </button>
       </div>
 
-      <dl className="finale-links">
+      <RakedLine at={0.62} />
+      <dl className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3 mt-4">
         {SOCIALS.map((s) => (
           <div key={s.name}>
             <dt className="text-sm text-[var(--text-muted)]">{s.name}</dt>

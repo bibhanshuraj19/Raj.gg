@@ -58,7 +58,7 @@ const PEBBLES = [0.31, 0.74, 0.18, 0.56, 0.86];
 export default function Stack() {
   return (
     <section id="stack" className="wrap space">
-      <h2 className="section-title mb-10 lg:mb-14" data-reveal>Tools I use</h2>
+      <h2 className="section-title mb-10 lg:mb-14">Tools I use</h2>
       <dl>
         {STACK.map((group, i) => (
           <div key={group.title} className="tools">
