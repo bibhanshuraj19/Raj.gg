@@ -120,11 +120,11 @@ export default function Assistant() {
 
   return (
     <div className="w-full max-w-[440px] mx-auto md:mr-0">
-      <div className="h-[190px] sm:h-[320px]">
+      <div className="h-[165px] sm:h-[320px]">
         <VoiceOrb state={state} />
       </div>
 
-      <div className="min-h-[164px] mt-3 text-[15px] leading-relaxed">
+      <div className="min-h-[136px] sm:min-h-[164px] mt-1 sm:mt-3 text-[15px] leading-relaxed">
         {question && <p style={{ color: "var(--text-muted)" }}>{question}</p>}
         {state === "listening" && !question && <p style={{ color: "var(--accent)" }}>Listening…</p>}
         <p aria-hidden={!finished}>{shown}</p>
