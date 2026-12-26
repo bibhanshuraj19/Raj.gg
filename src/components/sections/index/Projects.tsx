@@ -20,10 +20,13 @@ export default function Projects() {
         >
           <Reveal>
             <h3 className="text-2xl font-semibold tracking-tight mb-3">{p.title}</h3>
+            {p.status && <p className="text-[15px] text-[var(--accent)] -mt-1 mb-3">{p.status}</p>}
             <p className="body-text mb-4">{p.summary}</p>
-            <p className="text-sm mb-5" style={{ color: "var(--text-muted)" }} translate="no">
-              {p.technologies.join(", ")}
-            </p>
+            {p.technologies.length > 0 && (
+              <p className="text-sm mb-5" style={{ color: "var(--text-muted)" }} translate="no">
+                {p.technologies.join(", ")}
+              </p>
+            )}
             <Link href={`/projects/${p.id}`} className="link inline-block py-1">
               How it works<span className="sr-only">: {p.title}</span>
             </Link>
