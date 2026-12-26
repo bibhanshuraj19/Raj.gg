@@ -5,16 +5,10 @@ export default function About() {
     <section id="about" className="max-w-6xl w-full mx-auto px-6 sm:px-8 py-20">
       <div className="separator mb-20" />
 
-      <h2
-        className="text-2xl sm:text-3xl font-bold tracking-tight mb-4"
-        style={{ color: "var(--text-primary)" }}
-      >
+      <h2 className="section-title">
         Building AI That Ships
       </h2>
-      <p
-        className="text-sm mb-12"
-        style={{ color: "var(--text-muted)" }}
-      >
+      <p className="section-lead mb-12">
         Not just research — production systems that scale.
       </p>
 
@@ -50,6 +44,9 @@ export default function About() {
           <div className="w-full max-w-[220px] aspect-square rounded-2xl overflow-hidden border border-[var(--border)]">
             <img
               src="/me.png"
+              width={220}
+              height={220}
+              loading="lazy"
               alt="Bibhanshu Raj"
               className="w-full h-full object-cover"
               draggable={false}

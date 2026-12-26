@@ -12,12 +12,16 @@ import Footer from "@/components/sections/index/Footer";
 
 export default function IndexPage() {
   return (
-    <div className="relative min-h-screen" style={{ background: "var(--bg)" }}>
+    <div id="top" className="relative min-h-screen" style={{ background: "var(--bg)" }}>
       <Head>
         <title>Bibhanshu Raj, AI engineer</title>
+        <meta property="og:title" content="Bibhanshu Raj, AI engineer" />
+        <meta property="og:description" content="Voice agents, RAG pipelines and production ML. Ask the site’s assistant about my work." />
+        <meta property="og:url" content="https://raj-gg.vercel.app" />
+        <meta property="og:type" content="website" />
       </Head>
       <Navbar />
-      <main>
+      <main id="main">
         <Hero />
         <Voice />
         <Projects />

@@ -9,7 +9,7 @@ export default function Voice() {
       <div className="separator mb-20" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <Reveal>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-5">Production Voice Agent Platform</h2>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.05] mb-6">Production Voice Agent Platform</h2>
           <p className="text-[15px] leading-[1.75] mb-4" style={{ color: "var(--text-secondary)" }}>
             Real-time STT/TTS voice agent with Deepgram and OpenAI response generation. A RAG pipeline with Pinecone
             keeps voice conversations aware of context.
@@ -17,13 +17,9 @@ export default function Voice() {
           <p className="text-[15px] leading-[1.75] mb-7" style={{ color: "var(--text-secondary)" }}>
             The FastAPI and WebSockets backend responds in under a second and handles concurrent sessions at scale.
           </p>
-          <div className="flex flex-wrap gap-2 mb-8">
-            {TECH.map((t) => (
-              <span key={t} className="chip">
-                {t}
-              </span>
-            ))}
-          </div>
+          <p className="text-sm mb-8" style={{ color: "var(--text-muted)" }} translate="no">
+            {TECH.join(", ")}
+          </p>
           <a
             href="https://github.com/bibhanshuraj19/VoiceAgent"
             target="_blank"
