@@ -1,103 +1,129 @@
-# raj.gg - Personal Portfolio
+<div align="center">
 
-A modern, responsive personal portfolio website built with [Next.js](https://nextjs.org/) and [Tailwind CSS](https://tailwindcss.com/) to showcase projects, skills, and interests.
+# Raj.gg
 
-**Live Site:** [https://raj-gg.vercel.app](https://raj-gg.vercel.app)
+**Bibhanshu Raj's portfolio — projects, interactive demos and an assistant that answers questions about my work.**
 
-## ✨ Features
+[![Live site](https://img.shields.io/badge/live-raj--gg.vercel.app-000000?logo=vercel&logoColor=white)](https://raj-gg.vercel.app)
+![Next.js](https://img.shields.io/badge/Next.js-React-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![WebGL 2](https://img.shields.io/badge/WebGL_2-custom_renderer-990000?logo=webgl&logoColor=white)
 
-- **⚡ High Performance**: Built with Next.js for server-side rendering and static site generation.
-- **🎨 Modern Design**: Styled with Tailwind CSS for a clean and responsive UI.
-- **🎭 Smooth Animations**: 3D scenes drawn by a small WebGL 2 renderer written for this site (`src/lib/gl`), and CSS for the rest.
-- **📱 Fully Responsive**: Optimized for desktops, tablets, and mobile devices.
-- **🧩 Interactive Components**: Utilizes Headless UI and custom React components.
-- **🔍 SEO Friendly**: Integrated with `next-seo` for better search engine visibility.
+[Live site](https://raj-gg.vercel.app) · [GitHub profile](https://github.com/bibhanshuraj19)
 
-## 🛠️ Tech Stack
+</div>
 
-- **Framework**: [Next.js](https://nextjs.org/) (React)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **3D**: a custom WebGL 2 renderer in `src/lib/gl`, with maths and shapes from [three.js](https://threejs.org/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **UI Components**: [Headless UI](https://headlessui.com/)
-- **Deployment**: [Vercel](https://vercel.com/)
+<!--
+Add a current screenshot or short demo GIF here.
+A portfolio README should show the site, not only describe it.
+-->
 
-## 🚀 Getting Started
+## About
 
-Follow these steps to run the project locally on your machine.
+Raj.gg is my personal portfolio. It presents my work on real-time voice agents, LLM systems and research implementations through project pages and interactive demos, rather than treating the portfolio as a static résumé.
+
+The site is built with Next.js, React and TypeScript, styled with Tailwind CSS, and deployed on Vercel.
+
+## Highlights
+
+- **Interactive project demos** — selected work can be explored in the browser instead of only described.
+- **Portfolio assistant** — visitors can ask questions about my projects and experience.
+- **Custom WebGL 2 renderer** — the 3D scenes are drawn by a small renderer written for this site in `src/lib/gl`, using maths and shape utilities from Three.js rather than a full scene-graph setup.
+- **Responsive layout** — designed for desktop, tablet and mobile screens.
+- **Accessible UI primitives** — interactive components use Headless UI where appropriate, with Lucide icons.
+- **SEO metadata** — page metadata is managed with `next-seo`.
+- **Server rendering and static generation** — Next.js rendering is used where it fits each page.
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Framework | Next.js with React |
+| Language | TypeScript |
+| Styling | Tailwind CSS and PostCSS |
+| 3D | Custom WebGL 2 renderer in `src/lib/gl`; Three.js maths/shape utilities |
+| UI components | Headless UI and custom React components |
+| Icons | Lucide React |
+| SEO | `next-seo` |
+| Deployment | Vercel |
+| Linting | ESLint |
+
+## Getting started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (Latest LTS recommended)
-- [npm](https://www.npmjs.com/) (comes with Node.js)
+- Node.js — use the version recorded in [`.node-version`](.node-version)
+- npm
 
-### Installation
+If you use `nvm`, select the recorded Node version with:
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/raj.gg.git
-   cd raj.gg
-   ```
+```bash
+nvm use
+```
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+### Install and run
 
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3070](http://localhost:3070) in your browser to view the site.
+```bash
+git clone https://github.com/bibhanshuraj19/Raj.gg.git
+cd Raj.gg
+npm install
+npm run dev
+```
 
-### Build for Production
+Open [http://localhost:3070](http://localhost:3070).
 
-To create a production build:
+### Production build
 
 ```bash
 npm run build
-```
-
-To start the production server:
-
-```bash
 npm run start
 ```
 
-## 📜 Scripts
+The production server also runs on port `3070`.
 
-| Script | Description |
-| :--- | :--- |
-| `npm run dev` | Starts the development server on port 3070. |
-| `npm run build` | Builds the application for production. |
-| `npm run start` | Starts the production server on port 3070. |
-| `npm run lint` | Runs ESLint to check for code quality and errors. |
+## Scripts
 
-## 📂 Project Structure
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server on port 3070 |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the production server on port 3070 |
+| `npm run lint` | Run ESLint |
 
+## Project structure
+
+```text
+Raj.gg/
+├── public/                 # Static assets
+├── src/
+│   ├── components/
+│   │   ├── sections/       # Hero, About, Projects and other page sections
+│   │   └── ...             # Buttons, cards, modals and shared components
+│   ├── lib/
+│   │   ├── gl/             # Custom WebGL 2 renderer
+│   │   └── ...             # Utilities and configuration
+│   ├── pages/              # Next.js pages, including the home page
+│   └── styles/             # Global styles
+├── typings/                # TypeScript declarations
+├── .node-version           # Recorded Node.js version
+├── next.config.mjs         # Next.js configuration
+├── tailwind.config.ts      # Tailwind configuration
+└── tsconfig.json           # TypeScript configuration
 ```
-src/
-├── components/       # Reusable UI components
-│   ├── sections/     # Page sections (Hero, About, Projects, etc.)
-│   └── ...           # Buttons, Cards, Modals, etc.
-├── pages/            # Next.js pages
-│   ├── index.tsx     # Main landing page
-│   └── ...
-├── styles/           # Global styles
-└── lib/              # Utility functions and configurations
-```
 
-## 🤝 Contributing
+## Engineering notes
 
-Contributions are welcome! If you have suggestions or want to improve the codebase, feel free to open an issue or submit a pull request.
+The most unusual part of the codebase is `src/lib/gl`. Instead of building every visual effect as a conventional Three.js scene, the site uses a small purpose-built WebGL 2 renderer for its 3D scenes and CSS for the remaining animation. That keeps the rendering code close to the effects the portfolio actually needs and makes the graphics pipeline easier to inspect.
 
-1. Fork the project.
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-4. Push to the branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request.
+The rest of the site intentionally uses conventional tools — Next.js, TypeScript, Tailwind CSS and Headless UI — so the custom work is concentrated where it creates a visible difference.
 
-## 📄 License
+## Deployment
 
-This project is open source.
+The live site is deployed on Vercel:
+
+**https://raj-gg.vercel.app**
+
+## License
+
+No license file is currently included in this repository. The code is public to read, but reuse rights are not granted by default.
