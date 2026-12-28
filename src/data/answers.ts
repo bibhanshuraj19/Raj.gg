@@ -14,7 +14,7 @@ export const SUGGESTIONS = ["What does Raj build?", "Tell me about the voice age
 export const ANSWERS: Answer[] = [
   {
     keywords: ["voice", "agent", "speech", "call", "deepgram", "barge", "interrupt"],
-    text: "It's a real-time voice agent platform. Deepgram handles the speech, OpenAI writes the replies, and a FastAPI backend answers in under a second.",
+    text: "It's a real-time voice agent platform that Raj built at Makunai Global. Deepgram handles the speech, OpenAI writes the replies, and a FastAPI backend answers in under a second.",
     link: { label: "See how it works", href: "#voice" },
   },
   {
@@ -49,7 +49,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     keywords: ["work", "worked", "working", "job", "experience", "company", "intern", "internship", "makunai", "smartlink"],
-    text: "Raj was AI Engineer and Lead Developer at Makunai Global from December 2025 to June 2026. Before that, he was an engineering intern at SmartLink Holdings.",
+    text: "Raj was AI Engineer and Lead Developer at Makunai Global from December 2025 to December 2026. Before that, he was an engineering intern at SmartLink Holdings.",
     link: { label: "See his work", href: "#work" },
   },
   {

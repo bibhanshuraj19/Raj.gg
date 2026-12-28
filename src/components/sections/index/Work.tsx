@@ -45,7 +45,7 @@ export default function Work() {
     <section id="work" className="wrap space">
       <h2 className="section-title mb-16 lg:mb-24">Work</h2>
 
-      <Job company="Makunai Global" role="AI Engineer and Lead Developer" when="Dec 2025 to Jun 2026">
+      <Job company="Makunai Global" role="AI Engineer and Lead Developer" when="Dec 2025 to Dec 2026">
         <p>
           Production voice agents, end to end: speech recognition, response generation and speech, on a real-time backend
           that scales.
