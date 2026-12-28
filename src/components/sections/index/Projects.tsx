@@ -1,6 +1,8 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Show from "@/components/Show";
 import { Project, PROJECTS } from "@/data/projects";
+import { reveal } from "@/lib/reveal";
 
 function Item({ p, flip }: { p: Project; flip: boolean }) {
   return (
@@ -15,6 +17,7 @@ function Item({ p, flip }: { p: Project; flip: boolean }) {
       )}
       <Link href={`/projects/${p.id}`} className="link inline-block mt-3 py-1">
         How it works<span className="sr-only">: {p.title}</span>
+        <ArrowRight aria-hidden className="arrow" />
       </Link>
     </Show>
   );
@@ -26,8 +29,8 @@ export default function Projects() {
   return (
     <>
       <section id="projects" className="wrap space">
-        <h2 className="section-title">Projects</h2>
-        <p className="section-lead">Each scene shows how a project works, and you can play with it.</p>
+        <h2 className="section-title" {...reveal("title")}>Projects</h2>
+        <p className="section-lead" {...reveal("up", 2)}>Each scene shows how a project works, and you can play with it.</p>
         <div className="mt-14 lg:mt-6 space-y-28 lg:space-y-16">
           {of("project").map((p, i) => (
             <Item key={p.id} p={p} flip={i % 2 === 1} />
@@ -36,7 +39,7 @@ export default function Projects() {
       </section>
 
       <section id="next" className="wrap space">
-        <h2 className="section-title">Building now</h2>
+        <h2 className="section-title" {...reveal("title")}>Building now</h2>
         <div className="mt-14 lg:mt-6">
           {of("next").map((p) => (
             <Item key={p.id} p={p} flip={false} />

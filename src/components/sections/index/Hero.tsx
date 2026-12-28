@@ -5,9 +5,7 @@ export default function Hero() {
     <section className="hero">
       <div className="hero-name">
         <h1>
-          Bibhanshu
-          <br />
-          Raj
+          <span>Bibhanshu</span> <span>Raj</span>
         </h1>
         <p className="body-text sm:text-lg mt-6">
           AI engineer building voice agents, retrieval systems and computer vision, from research to production.
@@ -30,7 +28,7 @@ export default function Hero() {
           sizes="(min-width: 900px) 62vw, 100vw"
           width={1572}
           height={972}
-          alt="A garden at night: raked sand in rings around three mossy stones, with two red maple leaves"
+          alt="A garden at night: raked sand in rings around three stones, with two fallen maple leaves"
           fetchPriority="high"
         />
       </picture>

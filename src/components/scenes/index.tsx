@@ -11,7 +11,7 @@ function onApproach<Props extends object>(load: () => Promise<ComponentType<Prop
     const ref = useRef<HTMLDivElement>(null);
     const [close, setClose] = useState(false);
     useEffect(() => {
-      if (!ref.current) return;
+      if (!ref.current || !window.IntersectionObserver) return;
       const io = new IntersectionObserver(([e]) => e.isIntersecting && setClose(true), { rootMargin: "250px" });
       io.observe(ref.current);
       return () => io.disconnect();

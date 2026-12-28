@@ -1,5 +1,6 @@
 import { ScriptScene } from "@/components/scenes";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { reveal } from "@/lib/reveal";
 import { useSeen } from "@/lib/useSeen";
 
 const PARTS = ["Hook", "Point 1", "Point 2", "Point 3", "Outro"];
@@ -92,13 +93,13 @@ export default function ScriptDemo() {
         <ScriptScene phase={phase} filled={lines.length} id={asked} labels={PARTS} />
       </div>
 
-      <div className="show-panel">
+      <div className="show-panel" {...reveal("up", 3)}>
       <p className="text-xl font-semibold font-[family-name:var(--serif)] mb-3">{TOPICS[n].topic}</p>
       <dl className="min-h-[250px] sm:min-h-[168px] text-[15px] leading-relaxed" aria-live="polite" aria-busy={phase !== "done"}>
         {phase === "search" && <p style={{ color: "var(--text-muted)" }}>Reading the web…</p>}
         {lines.map((line, i) => (
           <div key={PARTS[i]} className="grid grid-cols-[4rem_1fr] gap-3 mb-2">
-            <dt style={{ color: "var(--accent)" }}>{PARTS[i]}</dt>
+            <dt style={{ color: "var(--text-muted)" }}>{PARTS[i]}</dt>
             <dd>{line}</dd>
           </div>
         ))}

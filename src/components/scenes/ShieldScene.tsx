@@ -23,7 +23,7 @@ import {
   Vector3,
 } from "@/lib/gl/three";
 import { BG, disposeAll, drawn, ease, fit, handle, mix, pond, random, sheet } from "@/lib/sceneKit";
-import { glsl, MOON, MOSS, rgb, SHU, STONE } from "@/lib/palette";
+import { FAULT, glsl, LIT, rgb, STONE } from "@/lib/palette";
 import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
@@ -74,7 +74,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   const shieldUniforms = {
     uHit: { value: new Vector3(-1, 0, 0) },
     uAge: { value: 9 },
-    uC: { value: rgb(MOSS) },
+    uC: { value: rgb(LIT) },
     uT: { value: 0 },
     uBlock: { value: 0 },
   };
@@ -154,7 +154,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   const beams = Array.from({ length: 4 }, () => {
     const beam = new Mesh(
       new CylinderGeometry(0.008, 0.008, 1, 8),
-      new MeshBasicMaterial({ color: MOSS, transparent: true, depthWrite: false, toneMapped: false })
+      new MeshBasicMaterial({ color: LIT, transparent: true, depthWrite: false, toneMapped: false })
     );
     dome.add(beam);
     return beam;
@@ -162,7 +162,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
 
   // The question itself: a bright core, a halo and a trail.
   const ball = new Group();
-  const coreMat = new MeshBasicMaterial({ color: MOON, toneMapped: false });
+  const coreMat = new MeshBasicMaterial({ color: STONE, toneMapped: false });
   ball.add(new Mesh(new SphereGeometry(0.095, 32, 24), coreMat));
   const haloMat = new MeshBasicMaterial({
     transparent: true,
@@ -197,8 +197,8 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   trail.frustumCulled = false;
   rig.add(trail);
 
-  const COLORS = { ask: new Color(MOON), gate: new Color(MOON), passed: new Color(MOSS), blocked: new Color(SHU) };
-  const tint = new Color(MOON);
+  const COLORS = { ask: new Color(STONE), gate: new Color(STONE), passed: new Color(LIT), blocked: new Color(FAULT) };
+  const tint = new Color(STONE);
   const white = new Color("#ffffff");
   const night = new Color(BG);
   const m = new Matrix4();
@@ -209,7 +209,6 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   const local = new Vector3();
   const up = new Vector3(0, 1, 0);
   const paint = new Color();
-  const lit = new Color("#a9bf78");
   let last = "";
   let clock = 0;
   let age = 9;
@@ -290,7 +289,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
         s.setScalar(1 + x.glow * 0.5);
         sheets.setMatrixAt(i, m.compose(x.world, q, s));
         const far = 1 - (x.at.z + 1.2) / 2.4;
-        sheets.setColorAt(i, paint.copy(white).lerp(night, Math.min(0.88, 0.3 + far * 0.45 + linked * 0.25)).lerp(lit, x.glow));
+        sheets.setColorAt(i, paint.copy(white).lerp(night, Math.min(0.9, 0.5 + far * 0.3 + linked * 0.2)).lerp(white, x.glow));
       });
       sheets.instanceMatrix.needsUpdate = true;
       if (sheets.instanceColor) sheets.instanceColor.needsUpdate = true;

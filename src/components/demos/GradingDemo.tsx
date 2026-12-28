@@ -1,5 +1,7 @@
 import { GradingScene } from "@/components/scenes";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Mark from "@/components/Mark";
+import { reveal } from "@/lib/reveal";
 import { useSeen } from "@/lib/useSeen";
 import { NUMS, Run, runs, TARGET } from "@/data/twoSum";
 
@@ -70,13 +72,18 @@ export default function GradingDemo() {
       <div ref={box} role="img" aria-label={`Eight towers for the numbers ${NUMS.join(", ")}. Arcs show each ${unit} the code makes`} className="show-scene">
         <GradingScene run={s.run} id={id} onCount={onCount} />
       </div>
-      <div className="show-panel">
+      <div className="show-panel" {...reveal("up", 3)}>
       <p className="text-sm text-[var(--text-muted)] mb-4">
         Which two add up to {TARGET}?{" "}
         <span className="tabular-nums text-[var(--text-primary)]">
           {count} {count === 1 ? unit : `${unit}s`}
         </span>
-        {done && (s.run === "bug" ? <span className="text-[var(--fault)]">, wrong answer</span> : <span className="text-[var(--accent)]">, found it</span>)}
+        {done && (
+          <span className={s.run === "bug" ? "text-[var(--fault)]" : "text-[var(--accent)]"}>
+            , <Mark ok={s.run !== "bug"} />
+            {s.run === "bug" ? "wrong answer" : "found it"}
+          </span>
+        )}
       </p>
 
       <div className="flex flex-wrap gap-2 mb-5">
@@ -102,11 +109,11 @@ export default function GradingDemo() {
                 {done ? score : "?"}/10
               </dd>
             </div>
-            <div className="h-[3px] rounded-full mt-1.5 bg-[var(--border-hover)]" aria-hidden>
+            <div className="h-[3px] rounded-full mt-1.5 bg-[var(--border)]" aria-hidden>
               <div
                 className="h-full rounded-full origin-left"
                 style={{
-                  background: score < 7 ? "#d9a94e" : "var(--accent)",
+                  background: score < 7 ? "var(--stone)" : "var(--accent)",
                   transform: `scaleX(${done ? score / 10 : 0})`,
                   transition: `transform ${done ? 0.7 : 0.2}s cubic-bezier(0.16, 1, 0.3, 1) ${done ? i * 0.12 : 0}s`,
                 }}

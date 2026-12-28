@@ -11,7 +11,7 @@ import {
   ShaderMaterial,
 } from "@/lib/gl/three";
 import { calendar, microphone, network, speech } from "@/lib/shapes";
-import { GROUND, MOON, MOSS, rgb } from "@/lib/palette";
+import { GROUND, LIT, rgb, STONE } from "@/lib/palette";
 import { clamp } from "@/lib/sceneKit";
 import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
@@ -107,12 +107,12 @@ const vertexShader = `
   }`;
 
 const fragmentShader = `
-  uniform vec3 uWhite, uGreen;
+  uniform vec3 uRest, uLit;
   varying float vTone, vA, vSoft;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
-    gl_FragColor = vec4(mix(uWhite, uGreen, clamp(vTone, 0.0, 1.0)), min(vA, 1.0) * mix(0.9, 0.68, clamp(vTone, 0.0, 1.0)) * smoothstep(0.5, mix(0.3, 0.1, clamp(vSoft, 0.0, 1.0)), d));
+    gl_FragColor = vec4(mix(uRest, uLit, clamp(vTone, 0.0, 1.0)), min(vA, 1.0) * mix(0.9, 0.68, clamp(vTone, 0.0, 1.0)) * smoothstep(0.5, mix(0.3, 0.1, clamp(vSoft, 0.0, 1.0)), d));
   }`;
 
 function build(stage: Stage, steps: RefObject<HTMLElement>): Scene3D {
@@ -135,8 +135,8 @@ function build(stage: Stage, steps: RefObject<HTMLElement>): Scene3D {
       uPx: { value: 1 },
       uFocus: { value: 7 },
       uIn: { value: 1 },
-      uWhite: { value: rgb(MOON) },
-      uGreen: { value: rgb(MOSS) },
+      uRest: { value: rgb(STONE) },
+      uLit: { value: rgb(LIT) },
     },
     vertexShader,
     fragmentShader,

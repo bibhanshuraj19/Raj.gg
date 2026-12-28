@@ -105,10 +105,10 @@ export default function Assistant() {
     <div className="hero-ask">
       <div className="hero-answer">
         {question && <p style={{ color: "var(--text-muted)" }}>{question}</p>}
-        {state === "listening" && !question && <p style={{ color: "var(--accent)" }}>Listening…</p>}
-        <p aria-live="polite">{answer?.text}</p>
+        {state === "listening" && !question && <p className="listening">Listening…</p>}
+        <p aria-live="polite">{answer && <span key={question} className="answer">{answer.text}</span>}</p>
         {answer?.link && (
-          <a href={answer.link.href} className="link inline-block mt-1.5 py-1">
+          <a key={question} href={answer.link.href} className="link answer inline-block mt-1.5 py-1">
             {answer.link.label}
           </a>
         )}

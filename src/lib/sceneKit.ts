@@ -43,12 +43,12 @@ export const sheet = () =>
   drawn(256, 340, (ctx) => {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, 256, 340);
-    ctx.strokeStyle = "#b4b8ad";
+    ctx.strokeStyle = "#b5b5b5";
     ctx.lineWidth = 5;
     ctx.strokeRect(2, 2, 252, 336);
-    ctx.fillStyle = "#4f554e";
+    ctx.fillStyle = "#4e4e4e";
     ctx.fillRect(28, 34, 128, 14);
-    ctx.fillStyle = "#a3a89d";
+    ctx.fillStyle = "#a4a4a4";
     for (let i = 0; i < 11; i++) ctx.fillRect(28, 74 + i * 22, 120 + ((i * 53) % 80), 7);
   });
 
@@ -160,7 +160,7 @@ export function pond(stage: Stage, scene: Scene, y: number, { size = 6, shine = 
           // Moonlight on the slopes.
           vec3 back = reflect(-v, n);
           float moon = pow(max(dot(back, normalize(vec3(-0.35, 0.52, -0.78))), 0.0), 60.0);
-          c += vec3(0.62, 0.7, 0.67) * (moon * 0.4 + max(s.x * -0.6 - s.y * 0.8, 0.0) * 1.1 + 0.022) * uShine;
+          c += vec3(0.68) * (moon * 0.4 + max(s.x * -0.6 - s.y * 0.8, 0.0) * 1.1 + 0.022) * uShine;
           float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
           gl_FragColor = vec4(mix(ground, c, fade) + grain * 0.006 * fade, 1.0);
         }`,

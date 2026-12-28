@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import ProjectDemo from "@/components/ProjectDemo";
+import { reveal } from "@/lib/reveal";
 
 /**
  * A project on its own stage: the scene fills the width of the page, and the words and
@@ -8,7 +9,7 @@ import ProjectDemo from "@/components/ProjectDemo";
 export default function Show({ id, flip = false, children }: { id: string; flip?: boolean; children: ReactNode }) {
   return (
     <article className={flip ? "show show-flip" : "show"}>
-      <div className="show-text">{children}</div>
+      <div className="show-text" {...reveal("group")}>{children}</div>
       <ProjectDemo id={id} />
     </article>
   );

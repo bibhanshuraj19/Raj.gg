@@ -6,7 +6,7 @@
     "dev": "next dev -p 3070",
     "build": "next build",
     "start": "next start -p 3070",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@fontsource/zen-kaku-gothic-new": "^6.0.0",

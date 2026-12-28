@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Mark from "@/components/Mark";
+import { reveal } from "@/lib/reveal";
 import { useSeen } from "@/lib/useSeen";
 import { LibraryScene } from "@/components/scenes";
 
@@ -112,7 +114,7 @@ export default function RetrievalDemo() {
         <LibraryScene phase={phase} titles={titles[picked]} focus={focus} />
       </div>
 
-      <div className="show-panel">
+      <div className="show-panel" {...reveal("up", 3)}>
         <p className="text-xl font-semibold font-[family-name:var(--serif)] mb-2">{QUESTIONS[picked].q}</p>
         <div className="min-h-[184px] sm:min-h-[132px] text-[15px] leading-relaxed" aria-live="polite" aria-busy={phase !== "done"}>
           {phase === "search" && <p style={{ color: "var(--text-muted)" }}>Searching the documents…</p>}
@@ -122,7 +124,10 @@ export default function RetrievalDemo() {
               return (
                 <p key={i} className="mb-1.5" style={{ color: "var(--text-muted)" }}>
                   <s className="decoration-[var(--fault)]">{c.text}</s>{" "}
-                  <span className="text-[13px] whitespace-nowrap text-[var(--fault)]">No source, removed</span>
+                  <span className="text-[13px] whitespace-nowrap text-[var(--fault)]">
+                    <Mark ok={false} />
+                    No source, removed
+                  </span>
                 </p>
               );
             return (
@@ -136,7 +141,10 @@ export default function RetrievalDemo() {
               >
                 {c.text}{" "}
                 {c.status === "checking" && <span className="text-[13px] text-[var(--text-muted)]">Checking…</span>}
-                {c.status === "kept" && <span className="text-[13px] text-[var(--accent)]">{source}</span>}
+                {c.status === "kept" && <span className="text-[13px] text-[var(--text-muted)]">
+                    <Mark ok />
+                    {source}
+                  </span>}
               </button>
             );
           })}

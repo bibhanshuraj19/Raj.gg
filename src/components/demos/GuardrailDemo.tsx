@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Mark from "@/components/Mark";
+import { reveal } from "@/lib/reveal";
 import { useSeen } from "@/lib/useSeen";
 import { ShieldScene } from "@/components/scenes";
 
@@ -80,8 +82,9 @@ export default function GuardrailDemo() {
       <div ref={box} role="img" aria-label="A question flies at a shield around the research papers" className="show-scene">
         <ShieldScene phase={phase} n={n} id={asked} />
       </div>
-      <div className="show-panel">
+      <div className="show-panel" {...reveal("up", 3)}>
       <p className="text-sm transition-colors duration-300" style={{ color: blocked ? "var(--fault)" : phase === "passed" ? "var(--accent)" : "var(--text-muted)" }}>
+        {(blocked || phase === "passed") && <Mark ok={!blocked} />}
         {blocked ? "Off topic, so the guardrail stops it" : phase === "passed" ? "On topic, so it reaches the papers" : "Checking the question…"}
       </p>
 
@@ -113,7 +116,7 @@ export default function GuardrailDemo() {
 
       <div className="flex flex-col items-start mt-4">
         {ITEMS.map((x, i) => (
-          <button key={x.q} type="button" aria-pressed={i === n} onClick={() => ask(i)} className="suggestion aria-pressed:text-[var(--accent)]">
+          <button key={x.q} type="button" aria-pressed={i === n} onClick={() => ask(i)} className="suggestion">
             {x.q}
           </button>
         ))}
