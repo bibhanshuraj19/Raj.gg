@@ -6,6 +6,7 @@ export function useSeen(ref: RefObject<HTMLElement>, share = 0.4): boolean {
   useEffect(() => {
     const el = ref.current;
     if (!el || seen) return;
+    if (!window.IntersectionObserver) return setSeen(true);
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: share });
     io.observe(el);
     return () => io.disconnect();

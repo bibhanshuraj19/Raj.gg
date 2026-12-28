@@ -5,8 +5,11 @@ import "@fontsource/zen-kaku-gothic-new/latin-700.css";
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import Head from "next/head";
+import { useReveals } from "@/lib/reveal";
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({ Component, pageProps, router }: AppProps) {
+  useReveals(router.asPath.split("#")[0]);
+
   return (
     <>
       <Head>

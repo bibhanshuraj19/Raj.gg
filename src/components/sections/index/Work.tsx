@@ -1,8 +1,10 @@
 import { StoryScene } from "@/components/scenes";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ReactNode, useRef } from "react";
 import Show from "@/components/Show";
 import { PROJECTS } from "@/data/projects";
+import { reveal } from "@/lib/reveal";
 
 const STEPS = [
   {
@@ -27,12 +29,12 @@ const STEPS = [
 function Job({ company, role, when, children }: { company: string; role: string; when: string; children: ReactNode }) {
   return (
     <div className="grid lg:grid-cols-[1fr_1.3fr] gap-x-14 gap-y-5">
-      <div>
+      <div {...reveal("group")}>
         <h3 className="item-title">{company}</h3>
         <p className="mt-2">{role}</p>
         <p className="text-[var(--text-muted)]">{when}</p>
       </div>
-      <div className="body-text sm:text-lg lg:pt-2">{children}</div>
+      <div className="body-text sm:text-lg lg:pt-2" {...reveal("up", 2)}>{children}</div>
     </div>
   );
 }
@@ -43,7 +45,7 @@ export default function Work() {
 
   return (
     <section id="work" className="wrap space">
-      <h2 className="section-title mb-16 lg:mb-24">Work</h2>
+      <h2 className="section-title mb-16 lg:mb-24" {...reveal("title")}>Work</h2>
 
       <Job company="Makunai Global" role="AI Engineer and Lead Developer" when="Dec 2025 to Dec 2026">
         <p>
@@ -93,6 +95,7 @@ export default function Work() {
           </p>
           <Link href="/projects/pcb-inspection" className="link inline-block mt-3 py-1">
             How the inspection works
+            <ArrowRight aria-hidden className="arrow" />
           </Link>
         </Show>
       </div>

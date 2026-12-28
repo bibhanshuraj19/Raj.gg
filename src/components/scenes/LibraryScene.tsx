@@ -21,7 +21,7 @@ import {
   Vector3,
 } from "@/lib/gl/three";
 import { BG, disposeAll, drawn, ease, fit, FONT, handle, mix, pond, random, sheet } from "@/lib/sceneKit";
-import { glsl, GROUND, INK, MOSS, PAPER } from "@/lib/palette";
+import { glsl, GROUND, INK, LIT, PAPER } from "@/lib/palette";
 import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
@@ -67,7 +67,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
       side: DoubleSide,
       uniforms: { uA: { value: 0 } },
       vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float uA; varying vec3 vP; void main() { float d = abs(length(vP.xy) - ${R.toFixed(2)}); gl_FragColor = vec4(${glsl(MOSS)}, uA * (exp(-d * d * 60.0) * 0.75 + 0.08)); }`,
+      fragmentShader: `uniform float uA; varying vec3 vP; void main() { float d = abs(length(vP.xy) - ${R.toFixed(2)}); gl_FragColor = vec4(${glsl(LIT)}, uA * (exp(-d * d * 60.0) * 0.75 + 0.08)); }`,
     })
   );
   ring.rotation.x = -Math.PI / 2;
@@ -76,8 +76,8 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   // Pages that come forward. Three is the most an answer uses.
   const glowMap = drawn(256, 256, (ctx) => {
     const g = ctx.createRadialGradient(128, 128, 20, 128, 128, 128);
-    g.addColorStop(0, "rgba(6,8,8,.85)");
-    g.addColorStop(1, "rgba(6,8,8,0)");
+    g.addColorStop(0, "rgba(4,4,4,.85)");
+    g.addColorStop(1, "rgba(4,4,4,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
   });
@@ -117,8 +117,14 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
       for (let i = 0; i < 9; i++) {
         const top = 238 + i * 38;
         const hit = i === 3 || i === 4;
-        ctx.fillStyle = hit ? "#a7bb7e" : "#b9bdb2";
-        ctx.fillRect(42, hit ? top - 7 : top, 250 + q() * 146, hit ? 24 : 9);
+        const width = 250 + q() * 146;
+        if (hit) {
+          // The cited passage: darker words, with a marker drawn over them.
+          ctx.fillStyle = "#cfcfcf";
+          ctx.fillRect(34, top - 14, 396, 38);
+        }
+        ctx.fillStyle = hit ? INK : "#bababa";
+        ctx.fillRect(42, top, width, 9);
       }
     });
 
@@ -144,7 +150,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uPx * (0.6 + seed.y) / -mv.z;
       }`,
-    fragmentShader: `uniform float uA; varying float vA; void main() { vec2 p = abs(gl_PointCoord - 0.5); if (p.y > 0.14) discard; gl_FragColor = vec4(${glsl(MOSS)}, vA * uA); }`,
+    fragmentShader: `uniform float uA; varying float vA; void main() { vec2 p = abs(gl_PointCoord - 0.5); if (p.y > 0.14) discard; gl_FragColor = vec4(${glsl(LIT)}, vA * uA); }`,
   });
   const stream = new Points(streamGeo, streamMat);
   stream.frustumCulled = false;
@@ -156,7 +162,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   const p = new Vector3();
   const s = new Vector3();
   const c = new Color();
-  const green = new Color("#a9bf78");
+  const bright = new Color("#ffffff");
   const night = new Color(GROUND);
   const homePos = new Vector3();
   const homeRot = new Quaternion();
@@ -230,7 +236,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
         q.setFromEuler(e.set(x.lean, a, x.lean * 0.6));
         s.setScalar(Math.max(0.001, (1 - x.hide) * (1 + lit * 0.18)));
         tower.setMatrixAt(i, m.compose(p, q, s));
-        c.set("#ffffff").lerp(night, 0.15 + quiet * 0.8).lerp(green, Math.min(1, lit));
+        c.copy(bright).lerp(night, 0.5 + quiet * 0.45).lerp(bright, Math.min(1, lit));
         tower.setColorAt(i, c);
       });
       tower.instanceMatrix.needsUpdate = true;

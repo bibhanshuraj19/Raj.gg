@@ -1,11 +1,14 @@
-/* The colors of the garden at night. Keep these in step with the variables in globals.css. */
-export const GROUND = "#161a19"; // The page, and bare sand out of the moonlight.
-export const MOON = "#e4e6de"; // Lines and points drawn on the dark.
-export const PAPER = "#e6e7df"; // Sheets and cards.
-export const INK = "#1f231f"; // Writing on paper.
-export const STONE = "#8f968d";
-export const MOSS = "#a6bb7b";
-export const SHU = "#e8664a"; // Vermilion. Only for faults, and a deeper one for the seal.
+/*
+ * The colors the scenes draw with: neutral black, graphite, silver and off-white.
+ * Keep these in step with the variables in globals.css.
+ */
+export const GROUND = "#090909"; // The page.
+export const MOON = "#c7c7c2"; // Lines and points at rest.
+export const STONE = "#8a8a86"; // Quieter lines, and things waiting their turn.
+export const LIT = "#f4f4f1"; // Found, passed, cited or selected. It stands out by brightness, not hue.
+export const PAPER = "#ecece7"; // Sheets and cards.
+export const INK = "#111111"; // Writing on paper.
+export const FAULT = "#d66a5a"; // Faults only.
 
 /** The three channels of a color, from 0 to 1, in the same space it is written in. */
 export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);

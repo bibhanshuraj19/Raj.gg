@@ -21,7 +21,7 @@ import {
 } from "@/lib/gl/three";
 import { roundedBox } from "@/lib/gl/geometry";
 import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, pond } from "@/lib/sceneKit";
-import { MOON, MOSS, rgb, SHU } from "@/lib/palette";
+import { FAULT, INK, LIT, MOON, rgb, STONE } from "@/lib/palette";
 import { NUMS, Run, runs } from "@/data/twoSum";
 import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
@@ -38,18 +38,18 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   const camera = new PerspectiveCamera(32, 1, 0.1, 50);
   const rig = new Group();
   scene.add(rig);
-  const key = new SpotLight("#fff8ec", 90, 24, 0.6, 0.6);
+  const key = new SpotLight("#ffffff", 90, 24, 0.6, 0.6);
   key.position.set(-3.6, 6, 3.6);
   scene.add(key, key.target);
   const water = pond(stage, scene, 0, { size: 5.2 });
   const grip = handle(stage, { rise: 1.75 });
 
-  const label = (text: string, color: string) =>
+  const label = (text: string) =>
     new MeshBasicMaterial({
       transparent: true,
       toneMapped: false,
       map: drawn(128, 128, (ctx) => {
-        ctx.fillStyle = color;
+        ctx.fillStyle = "#ffffff";
         ctx.font = `600 84px ${FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -57,11 +57,11 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
       }),
     });
 
-  // One tower per number, as tall as the number is big.
+  // One tower per number, as tall as the number is big. An exact grey: the tone curve makes any tint in a dark one show.
   const towers = NUMS.map((n, i) => {
     const h = heightOf(n);
     const mat = new MeshPhysicalMaterial({
-      color: "#59615b",
+      color: "#3e3e3e",
       roughness: 0.32,
       clearcoat: 0.7,
       clearcoatRoughness: 0.25,
@@ -69,11 +69,11 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
     });
     const tower = new Mesh(roundedBox(0.44, h, 0.44, 4, 0.05), mat);
     tower.position.set(xOf(i), h / 2, 0);
-    const face = new Mesh(new PlaneGeometry(0.36, 0.36), label(String(n), "#f2f2f2"));
+    const face = new Mesh(new PlaneGeometry(0.36, 0.36), label(String(n)));
     face.position.set(0, h / 2 - 0.24, 0.225);
     tower.add(face);
     rig.add(tower);
-    return { mat, glow: new Color(), h };
+    return { mat, face: face.material, glow: new Color(), h };
   });
 
   // The dictionary: a glass shelf with a slot for each number it has seen.
@@ -85,16 +85,16 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
       glassGeo,
       new MeshPhysicalMaterial({ color: "#ffffff", transparent: true, opacity: 0.1, roughness: 0.1, side: DoubleSide, depthWrite: false })
     ),
-    new LineSegments(new EdgesGeometry(glassGeo), new LineBasicMaterial({ color: "#7b8078", transparent: true, opacity: 0.9 }))
+    new LineSegments(new EdgesGeometry(glassGeo), new LineBasicMaterial({ color: STONE, transparent: true, opacity: 0.9 }))
   );
   const tokens = NUMS.map((n) => {
-    const mat = new MeshPhysicalMaterial({ color: "#59615b", roughness: 0.35, clearcoat: 0.6, emissive: "#000000" });
+    const mat = new MeshPhysicalMaterial({ color: "#3e3e3e", roughness: 0.35, clearcoat: 0.6, emissive: "#000000" });
     const token = new Mesh(roundedBox(0.34, 0.34, 0.3, 3, 0.05), mat);
-    const face = new Mesh(new PlaneGeometry(0.28, 0.28), label(String(n), "#f2f2f2"));
+    const face = new Mesh(new PlaneGeometry(0.28, 0.28), label(String(n)));
     face.position.z = 0.156;
     token.add(face);
     shelf.add(token);
-    return { token, mat };
+    return { token, mat, face: face.material };
   });
   rig.add(shelf);
 
@@ -133,7 +133,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
           mid.y += 0.25;
           mid.z += s.bad ? 1.5 : 0.75;
         }
-        const mat = arcMaterial(s.bad ? SHU : s.hit ? MOSS : MOON);
+        const mat = arcMaterial(s.bad ? FAULT : s.hit ? LIT : MOON);
         const mesh = new Mesh(new TubeGeometry(new QuadraticBezierCurve3(from, mid, to), 48, s.hit || s.bad ? 0.026 : 0.011, 8), mat);
         mesh.renderOrder = s.hit || s.bad ? 3 : 2;
         group.add(mesh);
@@ -144,7 +144,11 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
     })
   ) as Record<Run, { group: Group; list: { mat: ShaderMaterial; step: (typeof runs)[Run]["steps"][number] }[] }>;
 
-  const GLOW = { off: new Color("#000000"), on: new Color("#4a4f49"), hit: new Color("#4f6b2c"), bad: new Color("#a5321b") };
+  const GLOW = { off: new Color("#000000"), on: new Color("#494949"), hit: new Color("#c5c5c5"), bad: new Color(FAULT).multiplyScalar(0.45) };
+  // The number turns dark on a tower that has turned white.
+  const WHITE = new Color("#ffffff");
+  const DARK = new Color(INK);
+  const tellNumber = (face: MeshBasicMaterial, glow: Color, k: number) => face.color.lerp(glow.equals(GLOW.hit) ? DARK : WHITE, k);
   let clock = 0;
   let playing = -1;
   let shelfIn = 0;
@@ -207,9 +211,13 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
           }
         }
       });
-      towers.forEach((x) => x.mat.emissive.lerp(x.glow, Math.min(1, dt * 12)));
+      const quick = Math.min(1, dt * 12);
+      towers.forEach((x) => {
+        x.mat.emissive.lerp(x.glow, quick);
+        tellNumber(x.face, x.glow, quick);
+      });
 
-      tokens.forEach(({ token, mat }, i) => {
+      tokens.forEach(({ token, mat, face }, i) => {
         // Stored right after its own lookup, or just before it in the buggy version.
         const when = run === "bug" ? i - 0.45 : i + 0.55;
         const stored = usesShelf && i < n && !(run === "dict" && i === n - 1);
@@ -217,7 +225,8 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
         token.visible = k > 0.001;
         token.position.set(xOf(i), (1 - k) * (heightOf(NUMS[i]) - SHELF.y), (1 - k) * -SHELF.z);
         token.scale.setScalar(Math.max(0.001, 0.4 + 0.6 * k));
-        mat.emissive.lerp(slotGlow[i], Math.min(1, dt * 12));
+        mat.emissive.lerp(slotGlow[i], quick);
+        tellNumber(face, slotGlow[i], quick);
       });
 
       grip.apply(rig, dt, 0, Math.sin(t * 0.4) * 0.16, still);

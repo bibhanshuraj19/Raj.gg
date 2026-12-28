@@ -1,5 +1,6 @@
 import { useState } from "react";
 import RakedLine from "@/components/RakedLine";
+import { reveal } from "@/lib/reveal";
 
 const EMAIL = "rajbibhanshu19@gmail.com";
 
@@ -26,9 +27,9 @@ export default function Contact() {
 
   return (
     <section id="contact" className="wrap space pb-10">
-      <h2 className="section-title">Say hello</h2>
-      <p className="section-lead">Have a project or a role in mind?</p>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-6 mb-14">
+      <h2 className="section-title" {...reveal("title")}>Say hello</h2>
+      <p className="section-lead" {...reveal("up", 2)}>Have a project or a role in mind?</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-6 mb-14" {...reveal("up", 3)}>
         <a href={`mailto:${EMAIL}`} className="link email" translate="no">
           {EMAIL}
         </a>
@@ -38,7 +39,7 @@ export default function Contact() {
       </div>
 
       <RakedLine at={0.62} />
-      <dl className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3 mt-4">
+      <dl className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3 mt-4" {...reveal("group")}>
         {SOCIALS.map((s) => (
           <div key={s.name}>
             <dt className="text-sm text-[var(--text-muted)]">{s.name}</dt>

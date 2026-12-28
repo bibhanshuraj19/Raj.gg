@@ -19,7 +19,7 @@ import {
   Vector3,
 } from "@/lib/gl/three";
 import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix, pond } from "@/lib/sceneKit";
-import { glsl, INK, MOON, MOSS, PAPER } from "@/lib/palette";
+import { glsl, INK, LIT, PAPER, STONE } from "@/lib/palette";
 import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
@@ -72,7 +72,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uPx * (1.0 + vK * 1.3) / -mv.z;
       }`,
-    fragmentShader: `varying float vK, vA; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(mix(${glsl(MOON)}, ${glsl(MOSS)}, clamp(vK * 1.4, 0.0, 1.0)), min(vA, 1.0)); }`,
+    fragmentShader: `varying float vK, vA; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(mix(${glsl(STONE)}, ${glsl(LIT)}, clamp(vK * 1.4, 0.0, 1.0)), min(vA, 1.0)); }`,
   });
   globe.add(new Points(dotGeo, dotMat));
 
@@ -95,7 +95,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
       }
   const lineGeo = new BufferGeometry();
   lineGeo.setAttribute("position", new BufferAttribute(new Float32Array(lines), 3));
-  globe.add(new LineSegments(lineGeo, new LineBasicMaterial({ color: "#8f968d", transparent: true, opacity: 0.3, depthWrite: false })));
+  globe.add(new LineSegments(lineGeo, new LineBasicMaterial({ color: STONE, transparent: true, opacity: 0.3, depthWrite: false })));
 
   // One source per frame: a pin that rises from the globe.
   const up = new Vector3(0, 1, 0);
@@ -106,9 +106,9 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
       toneMapped: false,
       map: drawn(96, 96, (ctx) => {
         const g = ctx.createRadialGradient(48, 48, 3, 48, 48, 48);
-        g.addColorStop(0, "rgba(166,187,123,1)");
-        g.addColorStop(0.3, "rgba(166,187,123,.4)");
-        g.addColorStop(1, "rgba(166,187,123,0)");
+        g.addColorStop(0, "rgba(244,244,241,1)");
+        g.addColorStop(0.3, "rgba(244,244,241,.4)");
+        g.addColorStop(1, "rgba(244,244,241,0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 96, 96);
       }),
@@ -119,9 +119,9 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
     const pin = new Group();
     pin.position.copy(dir).multiplyScalar(R);
     pin.quaternion.copy(new Quaternion().setFromUnitVectors(up, dir));
-    const stem = new Mesh(new CylinderGeometry(0.008, 0.008, 0.24, 8), new MeshBasicMaterial({ color: MOSS, toneMapped: false }));
+    const stem = new Mesh(new CylinderGeometry(0.008, 0.008, 0.24, 8), new MeshBasicMaterial({ color: LIT, toneMapped: false }));
     stem.position.y = 0.12;
-    const head = new Mesh(new SphereGeometry(0.036, 20, 14), new MeshBasicMaterial({ color: MOSS, toneMapped: false }));
+    const head = new Mesh(new SphereGeometry(0.036, 20, 14), new MeshBasicMaterial({ color: LIT, toneMapped: false }));
     head.position.y = 0.24;
     pin.add(stem, head);
     globe.add(pin);
@@ -136,6 +136,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   const cards = labels.map((text, i) => {
     const off = i - (count - 1) / 2;
     const group = new Group();
+    // Empty frames are dark. They turn white when their part is written.
     const blank = new Mesh(
       new PlaneGeometry(W, H),
       new MeshBasicMaterial({
@@ -143,9 +144,9 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
         toneMapped: false,
         map: drawn(480, 310, (ctx) => {
           rounded(ctx);
-          ctx.fillStyle = PAPER;
+          ctx.fillStyle = "#171717";
           ctx.fill();
-          ctx.strokeStyle = "#a9ada2";
+          ctx.strokeStyle = "#494949";
           ctx.lineWidth = 4;
           ctx.stroke();
           ctx.beginPath();
@@ -153,7 +154,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
           ctx.lineTo(276, 155);
           ctx.lineTo(218, 188);
           ctx.closePath();
-          ctx.fillStyle = "#a9ada2";
+          ctx.fillStyle = STONE;
           ctx.fill();
         }),
       })
@@ -167,7 +168,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
           rounded(ctx);
           ctx.fillStyle = PAPER;
           ctx.fill();
-          ctx.strokeStyle = "#a9ada2";
+          ctx.strokeStyle = "#a8a8a8";
           ctx.lineWidth = 4;
           ctx.stroke();
           ctx.fillStyle = INK;
@@ -175,7 +176,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
           ctx.textBaseline = "top";
           ctx.fillText(text, 38, 42);
           [330, 380, 250].forEach((w, l) => {
-            ctx.fillStyle = l === 0 ? "#8fa663" : "#b9bdb2";
+            ctx.fillStyle = l === 0 ? "#494949" : "#bababa";
             ctx.fillRect(38, 146 + l * 44, w, l === 0 ? 20 : 12);
           });
         }),
@@ -196,7 +197,7 @@ function build(stage: Stage, input: { current: Input }): Scene3D {
   });
 
   // The playhead that runs along the finished video.
-  const head = new Mesh(new PlaneGeometry(0.012, H * 1.55), new MeshBasicMaterial({ color: MOSS, transparent: true, toneMapped: false }));
+  const head = new Mesh(new PlaneGeometry(0.012, H * 1.55), new MeshBasicMaterial({ color: LIT, transparent: true, toneMapped: false }));
   const headGlow = new Mesh(new PlaneGeometry(0.5, H * 2), glow());
   head.add(headGlow);
   rig.add(head);

@@ -24,7 +24,7 @@ import {
 } from "@/lib/gl/three";
 import { frame as outline, merge, roundedBox } from "@/lib/gl/geometry";
 import { BG, clamp, disposeAll, drawn, ease, fit, FONT, handle, mix, random } from "@/lib/sceneKit";
-import { MOSS, SHU } from "@/lib/palette";
+import { FAULT, LIT } from "@/lib/palette";
 import type { Stage } from "@/lib/gl/Stage";
 import { Scene3D, useScene } from "@/lib/useScene";
 
@@ -73,13 +73,13 @@ function artwork(ctx: CanvasRenderingContext2D) {
   const px = (x: number) => (x + BW / 2) * S;
   const pz = (z: number) => (z + BD / 2) * S;
   const r = random(77);
-  ctx.fillStyle = "#0b3d2b";
+  ctx.fillStyle = "#3a3a3a";
   ctx.fillRect(0, 0, 1024, 724);
 
   // Traces: straight runs with one 45 degree bend.
   ctx.lineCap = "round";
   for (let i = 0; i < 78; i++) {
-    ctx.strokeStyle = i % 5 ? "#14583f" : "#1c7352";
+    ctx.strokeStyle = i % 5 ? "#4c4c4c" : "#6a6a6a";
     ctx.lineWidth = i % 7 === 0 ? 9 : 4;
     let x = r() * 1024;
     let y = r() * 724;
@@ -95,26 +95,26 @@ function artwork(ctx: CanvasRenderingContext2D) {
     if (flat) ctx.lineTo((x += run * 0.6 * way), y);
     else ctx.lineTo(x, (y += run * 0.6 * way));
     ctx.stroke();
-    ctx.fillStyle = "#c79a3e";
+    ctx.fillStyle = "#a8a8a8";
     ctx.beginPath();
     ctx.arc(x, y, 7, 0, 7);
     ctx.fill();
-    ctx.fillStyle = "#06231a";
+    ctx.fillStyle = "#0a0a0a";
     ctx.beginPath();
     ctx.arc(x, y, 3, 0, 7);
     ctx.fill();
   }
 
   // Pads, so an empty spot looks like a part should be there.
-  ctx.fillStyle = "#d9ab4a";
+  ctx.fillStyle = "#c2c2c2";
   const pad = (x: number, z: number, w: number, d: number) => ctx.fillRect(px(x) - (w * S) / 2, pz(z) - (d * S) / 2, w * S, d * S);
   PARTS.forEach((p) => {
     if (p.id[0] === "C") {
-      ctx.fillStyle = "#082e21";
+      ctx.fillStyle = "#1b1b1b";
       ctx.beginPath();
       ctx.arc(px(p.x), pz(p.z), 0.072 * S, 0, 7);
       ctx.fill();
-      ctx.fillStyle = "#d9ab4a";
+      ctx.fillStyle = "#c2c2c2";
       pad(p.x - 0.035, p.z, 0.034, 0.05);
       pad(p.x + 0.035, p.z, 0.034, 0.05);
     }
@@ -130,9 +130,9 @@ function artwork(ctx: CanvasRenderingContext2D) {
     pad(p.x - 0.024, p.z, 0.02, 0.036);
     pad(p.x + 0.024, p.z, 0.02, 0.036);
   });
-  ctx.strokeStyle = "rgba(235,245,240,.75)";
+  ctx.strokeStyle = "rgba(244,244,241,.75)";
   ctx.lineWidth = 2.5;
-  ctx.fillStyle = "rgba(235,245,240,.85)";
+  ctx.fillStyle = "rgba(244,244,241,.85)";
   ctx.font = `600 21px ${FONT}`;
   PARTS.forEach((p) => {
     ctx.strokeRect(px(p.x - p.w / 2) - 5, pz(p.z - p.d / 2) - 5, p.w * S + 10, p.d * S + 10);
@@ -141,7 +141,7 @@ function artwork(ctx: CanvasRenderingContext2D) {
   ctx.font = `600 24px ${FONT}`;
   ctx.fillText("raj.gg", px(0.42), pz(0.46));
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    ctx.fillStyle = "#d9ab4a";
+    ctx.fillStyle = "#c2c2c2";
     ctx.beginPath();
     ctx.arc(px(x * (BW / 2 - 0.055)), pz(z * (BD / 2 - 0.055)), 24, 0, 7);
     ctx.fill();
@@ -151,6 +151,8 @@ function artwork(ctx: CanvasRenderingContext2D) {
     ctx.fill();
   }
 }
+
+/* Lit materials here are exact greys: the tone curve would turn the slightest tint in a dark one into a visible cast. */
 
 /** Circuit boards ride a belt under a camera. The inset is what that camera really sees. */
 function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDivElement>): Scene3D {
@@ -171,9 +173,9 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
 
   // The belt.
   const beltMap: CanvasTexture = drawn(128, 64, (ctx) => {
-    ctx.fillStyle = "#343a37";
+    ctx.fillStyle = "#232323";
     ctx.fillRect(0, 0, 128, 64);
-    ctx.fillStyle = "#444b47";
+    ctx.fillStyle = "#343434";
     ctx.fillRect(0, 0, 10, 64);
   });
   beltMap.wrapS = RepeatWrapping;
@@ -183,7 +185,7 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
   belt.receiveShadow = true;
   rig.add(belt);
   [-1, 1].forEach((s) => {
-    const rail = new Mesh(new BoxGeometry(12, 0.16, 0.06), metal("#8a918c", 0.35));
+    const rail = new Mesh(new BoxGeometry(12, 0.16, 0.06), metal("#898989", 0.35));
     rail.position.set(0, -0.03, s * 0.79);
     rig.add(rail);
   });
@@ -192,15 +194,15 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
   const gantry = new Group();
   gantry.position.x = STATION;
   const EYE = 1.62;
-  const post = new Mesh(new BoxGeometry(0.09, 2.15, 0.09), metal("#7d847f"));
+  const post = new Mesh(new BoxGeometry(0.09, 2.15, 0.09), metal("#7b7b7b"));
   post.position.set(0, 0.95, -0.98);
-  const arm = new Mesh(new BoxGeometry(0.09, 0.09, 1.1), metal("#7d847f"));
+  const arm = new Mesh(new BoxGeometry(0.09, 0.09, 1.1), metal("#7b7b7b"));
   arm.position.set(0, 1.98, -0.48);
-  const body = new Mesh(roundedBox(0.34, 0.3, 0.3, 3, 0.04), metal("#565d59", 0.3));
+  const body = new Mesh(roundedBox(0.34, 0.3, 0.3, 3, 0.04), metal("#595959", 0.3));
   body.position.y = 1.85;
-  const lens = new Mesh(new CylinderGeometry(0.1, 0.115, 0.18, 36), metal("#2a2e2c", 0.15));
+  const lens = new Mesh(new CylinderGeometry(0.1, 0.115, 0.18, 36), metal("#2b2b2b", 0.15));
   lens.position.y = 1.65;
-  const halo = new MeshBasicMaterial({ color: "#eafff6", toneMapped: false });
+  const halo = new MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
   const ring = new Mesh(new TorusGeometry(0.19, 0.022, 12, 48), halo);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 1.57;
@@ -216,13 +218,13 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
   const cone = new Mesh(new CylinderGeometry(0.16, 1, 1.5, 4, 1, true).rotateY(Math.PI / 4), coneMat);
   cone.scale.set(1.12, 1, 0.8);
   cone.position.y = 0.8;
-  const lampMat = new MeshBasicMaterial({ color: "#59605b", toneMapped: false });
+  const lampMat = new MeshBasicMaterial({ color: "#494949", toneMapped: false });
   const lamp = new Mesh(new CylinderGeometry(0.05, 0.05, 0.16, 20), lampMat);
   lamp.position.set(0, 2.14, -0.98);
   gantry.add(post, arm, body, lens, ring, cone, lamp);
   rig.add(machine(gantry));
 
-  const spot = new SpotLight("#ffffff", 44, 12, 0.7, 0.7);
+  const spot = new SpotLight("#ffffff", 62, 12, 0.7, 0.7);
   spot.position.set(STATION - 1.4, 3.4, 2.1);
   spot.target.position.set(STATION + 0.4, 0, 0);
   spot.castShadow = true;
@@ -230,29 +232,29 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
   spot.shadow.radius = 4;
   spot.shadow.bias = -0.0004;
   scene.add(spot, spot.target);
-  const fill = new PointLight("#ffffff", 11, 12);
+  const fill = new PointLight("#ffffff", 17, 12);
   fill.position.set(2.6, 2.4, 2.6);
   scene.add(fill);
-  const signal = new PointLight(MOSS, 0, 3.2);
+  const signal = new PointLight(LIT, 0, 3.2);
   signal.position.set(STATION, 0.9, 0.3);
   rig.add(signal);
 
   // Shared looks and shapes, so five boards cost little more than one.
   const boardMap = drawn(1024, 724, artwork);
   const top = new MeshStandardMaterial({ map: boardMap, roughness: 0.42, metalness: 0.15 });
-  const side = new MeshStandardMaterial({ color: "#0d4a35", roughness: 0.6 });
-  const black = new MeshStandardMaterial({ color: "#161616", roughness: 0.45 });
-  const silver = metal("#c9ced0", 0.28);
-  const grey = new MeshStandardMaterial({ color: "#3a3f45", roughness: 0.5 });
-  const cream = new MeshStandardMaterial({ color: "#d8d6cc", roughness: 0.6 });
-  const solder = metal("#e8ecee", 0.18);
+  const side = new MeshStandardMaterial({ color: "#2c2c2c", roughness: 0.6 });
+  const black = new MeshStandardMaterial({ color: "#0d0d0d", roughness: 0.45 });
+  const silver = metal("#cccccc", 0.28);
+  const grey = new MeshStandardMaterial({ color: "#141414", roughness: 0.5 });
+  const cream = new MeshStandardMaterial({ color: "#d7d7d7", roughness: 0.6 });
+  const solder = metal("#eaeaea", 0.18);
   const chipFace = (name: string) =>
     new MeshStandardMaterial({
       roughness: 0.5,
       map: drawn(256, 256, (ctx) => {
-        ctx.fillStyle = "#171717";
+        ctx.fillStyle = "#0f0f0f";
         ctx.fillRect(0, 0, 256, 256);
-        ctx.fillStyle = "#8d9390";
+        ctx.fillStyle = "#8e8e8e";
         ctx.beginPath();
         ctx.arc(38, 38, 12, 0, 7);
         ctx.fill();
@@ -314,15 +316,15 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
   const partOf = (id: string) => PARTS.find((p) => p.id === id)!;
 
   // Detection boxes.
-  const okMat = () => new MeshBasicMaterial({ color: "#f2f6d9", transparent: true, depthTest: false, toneMapped: false });
-  const badMat = () => new MeshBasicMaterial({ color: "#ff5533", transparent: true, depthTest: false, toneMapped: false });
+  const okMat = () => new MeshBasicMaterial({ color: LIT, transparent: true, depthTest: false, toneMapped: false });
+  const badMat = () => new MeshBasicMaterial({ color: FAULT, transparent: true, depthTest: false, toneMapped: false });
   const boxGeo = PARTS.map((p) => outline(p.w + 0.05, p.d + 0.05, 0.011));
   const badGeo = PARTS.map((p) => outline(p.w + 0.09, p.d + 0.09, 0.024));
   const tags = Object.fromEntries(
     (["missing", "bridge", "shifted"] as Fault[]).map((f) => [
       f,
       drawn(384, 72, (ctx) => {
-        ctx.fillStyle = "#ff5533";
+        ctx.fillStyle = FAULT;
         ctx.font = `700 46px ${FONT}`;
         const w = ctx.measureText(FAULTS[f]).width + 34;
         ctx.fillRect(0, 0, w, 72);
@@ -416,7 +418,7 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
     blending: AdditiveBlending,
     uniforms: { uA: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float uA; varying vec2 vUv; void main() { float d = vUv.x - 0.82; float g = d > 0.0 ? exp(-d * d * 3000.0) : exp(d * 7.0) * 0.32 + exp(-d * d * 3000.0); gl_FragColor = vec4(0.35, 1.0, 0.76, g * uA); }`,
+    fragmentShader: `uniform float uA; varying vec2 vUv; void main() { float d = vUv.x - 0.82; float g = d > 0.0 ? exp(-d * d * 3000.0) : exp(d * 7.0) * 0.32 + exp(-d * d * 3000.0); gl_FragColor = vec4(vec3(0.84), g * uA); }`,
   });
   const line = new Mesh(new PlaneGeometry(0.62, BD * 1.04).rotateX(-Math.PI / 2), lineMat);
   line.renderOrder = 4;
@@ -428,7 +430,7 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
   eye.lookAt(STATION, 0, 0);
   eye.layers.enable(FEED);
   rig.add(eye);
-  const feedBack = new Color("#101211");
+  const feedBack = new Color("#101010");
 
   const SCAN = 1.7;
   let mode: "scan" | "move" = "move";
@@ -531,9 +533,9 @@ function build(stage: Stage, input: { current: Input }, frame: RefObject<HTMLDiv
       const judged = mode === "scan" && sweep >= 1;
       const bad = now.fault !== "none";
       if (mode === "scan") tell(judged ? (bad ? "fail" : "pass") : "scan", judged ? now.fault : "none");
-      const tint = judged ? (bad ? SHU : MOSS) : "#59605b";
+      const tint = judged ? (bad ? FAULT : LIT) : "#494949";
       lampMat.color.set(tint);
-      signal.color.set(bad ? SHU : MOSS);
+      signal.color.set(bad ? FAULT : LIT);
       signal.intensity += ((judged ? (bad ? 2 : 1.2) : 0) - signal.intensity) * Math.min(1, dt * 8);
       coneMat.uniforms.uA.value = mode === "scan" ? 0.2 : 0.09;
 

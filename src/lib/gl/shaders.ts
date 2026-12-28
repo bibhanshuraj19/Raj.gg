@@ -74,14 +74,14 @@ uniform sampler2DShadow uShadow; in vec3 vW, vN; in vec2 vUv; in vec4 vS;
 #endif
 ${SRGB}
 float glow(vec3 d, vec3 at, float size, float soft) { return smoothstep(cos(min(size + soft, 3.1)), cos(max(size - soft, 0.0)), dot(d, at)); }
-// A photo studio at night: a large soft light above, a cool strip on the right, a low one behind.
+// A photo studio at night: a large soft light above, a strip on the right, a low one behind.
 vec3 studio(vec3 d, float rough) {
   float s = 0.05 + rough * 0.95;
-  vec3 c = mix(vec3(0.035, 0.04, 0.04), vec3(0.24, 0.28, 0.28), smoothstep(-0.5 - s, 1.0 + s, d.y));
+  vec3 c = mix(vec3(0.039), vec3(0.272), smoothstep(-0.5 - s, 1.0 + s, d.y));
   float calm = 1.0 / (1.0 + s * 1.7);
-  c += vec3(2.3, 2.3, 2.15) * glow(d, normalize(vec3(-0.45, 0.82, 0.4)), 0.42, s) * calm;
-  c += vec3(0.75, 0.95, 1.0) * glow(vec3(d.x, d.y * 0.35, d.z), normalize(vec3(0.95, 0.05, 0.2)), 0.2, s) * calm;
-  c += vec3(0.5, 0.6, 0.6) * glow(d, normalize(vec3(-0.6, 0.2, -0.8)), 0.45, s) * calm;
+  c += vec3(2.29) * glow(d, normalize(vec3(-0.45, 0.82, 0.4)), 0.42, s) * calm;
+  c += vec3(0.91) * glow(vec3(d.x, d.y * 0.35, d.z), normalize(vec3(0.95, 0.05, 0.2)), 0.2, s) * calm;
+  c += vec3(0.58) * glow(d, normalize(vec3(-0.6, 0.2, -0.8)), 0.45, s) * calm;
   return c;
 }
 float D(float nh, float a) { float a2 = a * a; float k = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159 * k * k); }
@@ -133,7 +133,7 @@ void main() {
     c += lit(n, v, far / len, uPointColor[i] * cut * cut / (len * len), base, f0, a);
   }
   vec3 back = reflect(-v, n);
-  c += base * mix(vec3(0.13, 0.15, 0.15), vec3(0.46, 0.5, 0.49), n.y * 0.5 + 0.5) * uEnv;
+  c += base * mix(vec3(0.146), vec3(0.491), n.y * 0.5 + 0.5) * uEnv;
   vec3 edge = f0 + (max(vec3(1.0 - uRough), f0) - f0) * pow(1.0 - nv, 5.0);
   c += edge * studio(back, uRough) * uEnv;
   if (uCoat > 0.0) c += uCoat * (0.04 + 0.96 * pow(1.0 - nv, 5.0)) * studio(back, 0.12) * uEnv;

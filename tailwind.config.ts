@@ -13,17 +13,10 @@ const config: Config = {
         label: ["'Zen Kaku Gothic New'", "sans-serif"],
         mono: ["'JetBrains Mono'", "Menlo", "monospace"],
       },
+      // The same values as the variables in globals.css.
       colors: {
-        surface: {
-          DEFAULT: "#161a19",
-          container: "#1d2221",
-          "container-low": "#161a19",
-          "container-high": "#1d2221",
-          "container-highest": "#2c3331",
-        },
-        "on-surface": { DEFAULT: "#e4e6de", variant: "#929990" },
-        "outline-variant": "#56605b",
-        emerald: { DEFAULT: "#a6bb7b", dim: "rgba(166,187,123,0.15)" },
+        surface: { DEFAULT: "#090909", "container-high": "#171717" },
+        "on-surface": { DEFAULT: "#f4f4f1", variant: "#9a9a96" },
       },
       transitionTimingFunction: {
         smooth: "cubic-bezier(0.16, 1, 0.3, 1)",
